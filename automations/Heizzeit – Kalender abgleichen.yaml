@@ -1,0 +1,43 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1711096118619"
+"alias": "Heizzeit – Kalender abgleichen"
+"description": "Gleicht den Heizzeit-Helfer mit dem Kalender ab: beim HA-Start und sobald der Kalender einen gültigen Ein-/Aus-Zustand meldet. Unbekannte oder nicht verfügbare Kalenderzustände ändern den Helfer nicht."
+"triggers":
+  -
+    "trigger": "homeassistant"
+    "event": "start"
+  -
+    "trigger": "state"
+    "entity_id": "calendar.heizzeit"
+    "to": "on"
+  -
+    "trigger": "state"
+    "entity_id": "calendar.heizzeit"
+    "to": "off"
+"conditions": []
+"actions":
+  -
+    "choose":
+      -
+        "conditions":
+          -
+            "condition": "state"
+            "entity_id": "calendar.heizzeit"
+            "state": "on"
+        "sequence":
+          -
+            "action": "input_boolean.turn_on"
+            "target":
+              "entity_id": "input_boolean.heizzeit_schalter"
+      -
+        "conditions":
+          -
+            "condition": "state"
+            "entity_id": "calendar.heizzeit"
+            "state": "off"
+        "sequence":
+          -
+            "action": "input_boolean.turn_off"
+            "target":
+              "entity_id": "input_boolean.heizzeit_schalter"
+"mode": "restart"

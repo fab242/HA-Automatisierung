@@ -1,0 +1,22 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1780301239401"
+"alias": "Bad Licht Button"
+"description": ""
+"triggers":
+  -
+    "domain": "mqtt"
+    "device_id": "55e2580d25fe68cccf47ad6723197047"
+    "type": "action"
+    "subtype": "single"
+    "trigger": "device"
+"conditions": []
+"actions":
+  -
+    "action": "switch.toggle"
+    "metadata": {}
+    "target":
+      "entity_id":
+        - "switch.bad_licht_wandschalter_up"
+        - "switch.bad_smart_switch"
+    "data": {}
+"mode": "single"

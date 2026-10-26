@@ -1,0 +1,21 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1779173002432"
+"alias": "Bad Licht"
+"description": ""
+"triggers":
+  -
+    "domain": "mqtt"
+    "device_id": "94fd7b2aac3191763f2078b84aed39e4"
+    "type": "action"
+    "subtype": "single_up"
+    "metadata": {}
+    "trigger": "device"
+"conditions": []
+"actions":
+  -
+    "action": "switch.toggle"
+    "metadata": {}
+    "data": {}
+    "target":
+      "entity_id": "switch.bad_licht_spiegel_outlet"
+"mode": "single"

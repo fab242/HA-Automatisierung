@@ -1,0 +1,108 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1791137949909"
+"alias": "Heizung – Fenstersperre"
+"description": "Schaltet die Heizung des jeweiligen Zimmers bei offenem Fenster unmittelbar aus und beendet auch erneute Einschaltversuche über Dashboard, App oder Zeitplan. Überwacht Bad, Küche, Kinderzimmer und Schlafzimmer. Das Schließen des Fensters startet die Heizung nicht direkt; bestehende Heizpläne bleiben zuständig. Wohnzimmer hat keinen zugeordneten Fensterkontakt."
+"triggers":
+  -
+    "trigger": "state"
+    "entity_id":
+      - "binary_sensor.schlafzimmer_fenster_sensor_contact"
+      - "binary_sensor.kuche_fenster_sensor_contact"
+      - "binary_sensor.bad_fenster_sensor_contact"
+      - "binary_sensor.kinderzimmer_fenster_sensor_contact"
+    "to": "on"
+  -
+    "trigger": "state"
+    "entity_id":
+      - "climate.tado_smart_radiator_thermostat_va1632245248"
+      - "climate.tado_smart_radiator_thermostat_va1757155072"
+      - "climate.tado_smart_radiator_thermostat_va4165604864"
+      - "climate.thermostat_kinderzimmer"
+    "to": "heat"
+  -
+    "trigger": "homeassistant"
+    "event": "start"
+  -
+    "trigger": "event"
+    "event_type": "automation_reloaded"
+"conditions": []
+"actions":
+  -
+    "alias": "Schlafzimmer bei offenem Fenster ausschalten"
+    "if":
+      -
+        "condition": "state"
+        "entity_id": "binary_sensor.schlafzimmer_fenster_sensor_contact"
+        "state": "on"
+      -
+        "condition": "state"
+        "entity_id": "climate.tado_smart_radiator_thermostat_va1632245248"
+        "state": "heat"
+    "then":
+      -
+        "action": "climate.set_hvac_mode"
+        "target":
+          "entity_id": "climate.tado_smart_radiator_thermostat_va1632245248"
+        "data":
+          "hvac_mode": "off"
+        "continue_on_error": true
+  -
+    "alias": "Küche bei offenem Fenster ausschalten"
+    "if":
+      -
+        "condition": "state"
+        "entity_id": "binary_sensor.kuche_fenster_sensor_contact"
+        "state": "on"
+      -
+        "condition": "state"
+        "entity_id": "climate.tado_smart_radiator_thermostat_va1757155072"
+        "state": "heat"
+    "then":
+      -
+        "action": "climate.set_hvac_mode"
+        "target":
+          "entity_id": "climate.tado_smart_radiator_thermostat_va1757155072"
+        "data":
+          "hvac_mode": "off"
+        "continue_on_error": true
+  -
+    "alias": "Bad bei offenem Fenster ausschalten"
+    "if":
+      -
+        "condition": "state"
+        "entity_id": "binary_sensor.bad_fenster_sensor_contact"
+        "state": "on"
+      -
+        "condition": "state"
+        "entity_id": "climate.tado_smart_radiator_thermostat_va4165604864"
+        "state": "heat"
+    "then":
+      -
+        "action": "climate.set_hvac_mode"
+        "target":
+          "entity_id": "climate.tado_smart_radiator_thermostat_va4165604864"
+        "data":
+          "hvac_mode": "off"
+        "continue_on_error": true
+  -
+    "alias": "Kinderzimmer bei offenem Fenster ausschalten"
+    "if":
+      -
+        "condition": "state"
+        "entity_id": "binary_sensor.kinderzimmer_fenster_sensor_contact"
+        "state": "on"
+      -
+        "condition": "state"
+        "entity_id": "climate.thermostat_kinderzimmer"
+        "state": "heat"
+    "then":
+      -
+        "action": "climate.set_hvac_mode"
+        "target":
+          "entity_id": "climate.thermostat_kinderzimmer"
+        "data":
+          "hvac_mode": "off"
+        "continue_on_error": true
+"mode": "queued"
+"max": 20
+"initial_state": true

@@ -1,0 +1,19 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1774602715251"
+"alias": "Advanced Heating Control Kinderzimmer"
+"description": ""
+"use_blueprint":
+  "path": "panhans/advanced_heating_control.yaml"
+  "input":
+    "input_trvs":
+      - "climate.thermostat_kinderzimmer"
+    "input_windows":
+      - "binary_sensor.kinderzimmer_fenster_sensor_contact"
+    "input_schedulers":
+      - "schedule.heizung_kinderzimmer"
+    "input_temperature_sensor": "sensor.kinderzimmer_klima_sensor_temperature"
+    "input_mode_winter": "input_boolean.heizzeit_schalter"
+    "input_mode_outside_temperature": "weather.forecast_erfurt"
+    "input_proximity": "914f19f3514c7ee7531339379ade0045"
+    "input_persons":
+      - "person.fabian_herz"

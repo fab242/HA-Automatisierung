@@ -1,0 +1,15 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1699862250115"
+"alias": "Batterie unter 15%"
+"description": ""
+"use_blueprint":
+  "path": "sbyx/low-battery-level-detection-notification-for-all-battery-sensors.yaml"
+  "input":
+    "actions":
+      -
+        "device_id": "6f57423abc449219f032b97da628a1de"
+        "domain": "mobile_app"
+        "type": "notify"
+        "message": "Batterie leer"
+    "day": 7
+    "threshold": 15

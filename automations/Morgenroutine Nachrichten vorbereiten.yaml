@@ -1,0 +1,49 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1791441985433"
+"alias": "Morgenroutine Nachrichten vorbereiten"
+"description": "Bereitet die jeweils aktuelle Tagesschau lokal vor: um 04:50 vor dem Zeitfenster für den Dashboard-Button und bei jeder neuen Aufnahme zwischen 04:45 und 08:00. Der lokale Whisper-Dienst erkennt den Wetterteil; bei unklarer Erkennung wird keine ungeprüfte Aufnahme verwendet."
+"triggers":
+  -
+    "trigger": "time"
+    "at": "04:50:00"
+    "id": "manuell"
+  -
+    "trigger": "state"
+    "entity_id": "sensor.tagesschau_aktuelle_audio_url"
+    "not_to":
+      - "unknown"
+      - "unavailable"
+    "id": "neue_aufnahme"
+"conditions":
+  -
+    "condition": "state"
+    "entity_id": "input_boolean.morgenroutine_bereit"
+    "state": "on"
+  -
+    "condition": "or"
+    "conditions":
+      -
+        "condition": "trigger"
+        "id": "manuell"
+      -
+        "condition": "and"
+        "conditions":
+          -
+            "condition": "trigger"
+            "id": "neue_aufnahme"
+          -
+            "condition": "time"
+            "after": "04:45:00"
+            "before": "08:00:00"
+"actions":
+  -
+    "action": "homeassistant.update_entity"
+    "target":
+      "entity_id": "sensor.tagesschau_aktuelle_audio_url"
+  -
+    "action": "morgenroutine_news.prepare"
+    "data":
+      "url": "{{ states('sensor.tagesschau_aktuelle_audio_url') }}"
+    "response_variable": "prepared_news"
+"mode": "single"
+"max_exceeded": "silent"
