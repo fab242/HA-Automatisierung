@@ -1,0 +1,26 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1792962207736"
+"alias": "Wohnzimmer Diffusor – Licht immer aus"
+"description": "Hält die RGB-Beleuchtung des Meross-Diffusors ausgeschaltet und DND eingeschaltet. Reagiert auf Einschalten des RGB-Lichts, Ausschalten von DND und Home-Assistant-Neustarts."
+"triggers":
+  -
+    "trigger": "light.turned_on"
+    "target":
+      "entity_id": "light.smart_humidifier_26030575739026641101c4e7ae293182"
+  -
+    "trigger": "light.turned_off"
+    "target":
+      "entity_id": "light.smart_humidifier_26030575739026641101c4e7ae293182_dnd"
+  -
+    "trigger": "homeassistant"
+    "event": "start"
+"actions":
+  -
+    "action": "light.turn_on"
+    "target":
+      "entity_id": "light.smart_humidifier_26030575739026641101c4e7ae293182_dnd"
+  -
+    "action": "light.turn_off"
+    "target":
+      "entity_id": "light.smart_humidifier_26030575739026641101c4e7ae293182"
+"mode": "restart"

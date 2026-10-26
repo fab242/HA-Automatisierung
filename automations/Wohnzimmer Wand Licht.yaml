@@ -1,0 +1,20 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1780302639025"
+"alias": "Wohnzimmer Wand Licht"
+"description": ""
+"triggers":
+  -
+    "domain": "mqtt"
+    "device_id": "94fd7b2aac3191763f2078b84aed39e4"
+    "type": "action"
+    "subtype": "single_down"
+    "trigger": "device"
+"conditions": []
+"actions":
+  -
+    "action": "switch.toggle"
+    "metadata": {}
+    "target":
+      "entity_id": "switch.wohnzimmer_wand_licht"
+    "data": {}
+"mode": "single"

@@ -1,0 +1,75 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1792963203308"
+"alias": "Wohnzimmer Diffusor – Manueller Start maximal 60 Minuten"
+"description": "Jeder manuelle Wechsel des Sprühbetriebs von aus auf on oder eco (Gerät oder Home-Flex-Skript) startet einen 60-Minuten-Timer. Bei Ablauf schaltet der Diffusor aus; bei vorherigem Ausschalten wird der Timer abgebrochen. Zeitgesteuerte Starts sind durch einen Automatikstart-Helfer ausgenommen."
+"triggers":
+  -
+    "trigger": "state"
+    "entity_id": "select.smart_humidifier_26030575739026641101c4e7ae293182_spray"
+    "from": "off"
+    "to": "on"
+    "id": "manual_start"
+  -
+    "trigger": "state"
+    "entity_id": "select.smart_humidifier_26030575739026641101c4e7ae293182_spray"
+    "from": "off"
+    "to": "eco"
+    "id": "manual_start"
+  -
+    "trigger": "state"
+    "entity_id": "select.smart_humidifier_26030575739026641101c4e7ae293182_spray"
+    "to": "off"
+    "id": "spray_off"
+  -
+    "trigger": "timer.finished"
+    "target":
+      "entity_id": "timer.wohnzimmer_diffusor_manueller_lauf"
+    "id": "timeout"
+"actions":
+  -
+    "choose":
+      -
+        "conditions":
+          -
+            "condition": "trigger"
+            "id": "manual_start"
+          -
+            "condition": "state"
+            "entity_id": "input_boolean.wohnzimmer_diffusor_automatikstart_aktiv"
+            "state": "off"
+        "sequence":
+          -
+            "action": "timer.start"
+            "target":
+              "entity_id": "timer.wohnzimmer_diffusor_manueller_lauf"
+            "data":
+              "duration": "01:00:00"
+      -
+        "conditions":
+          -
+            "condition": "trigger"
+            "id": "spray_off"
+        "sequence":
+          -
+            "action": "timer.cancel"
+            "target":
+              "entity_id": "timer.wohnzimmer_diffusor_manueller_lauf"
+      -
+        "conditions":
+          -
+            "condition": "trigger"
+            "id": "timeout"
+          -
+            "condition": "state"
+            "entity_id": "select.smart_humidifier_26030575739026641101c4e7ae293182_spray"
+            "state":
+              - "on"
+              - "eco"
+        "sequence":
+          -
+            "action": "select.select_option"
+            "target":
+              "entity_id": "select.smart_humidifier_26030575739026641101c4e7ae293182_spray"
+            "data":
+              "option": "off"
+"mode": "restart"

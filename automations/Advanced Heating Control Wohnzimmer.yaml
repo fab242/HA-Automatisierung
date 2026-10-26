@@ -1,0 +1,17 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1709559521242"
+"alias": "Advanced Heating Control Wohnzimmer"
+"description": ""
+"use_blueprint":
+  "path": "panhans/advanced_heating_control.yaml"
+  "input":
+    "input_trvs":
+      - "climate.tado_smart_radiator_thermostat_va3259635200"
+    "input_temperature_sensor": "sensor.wohnzimmer_klima_sensor_temperature"
+    "input_schedulers":
+      - "schedule.heizung_wohnzimmer"
+    "input_mode_outside_temperature": "weather.forecast_erfurt"
+    "input_persons":
+      - "person.fabian_herz"
+    "input_proximity": "914f19f3514c7ee7531339379ade0045"
+    "input_mode_winter": "input_boolean.heizzeit_schalter"

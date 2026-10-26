@@ -1,0 +1,96 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1792962182389"
+"alias": "Wohnzimmer Diffusor – 19–21 Uhr bei Anwesenheit"
+"description": "Täglicher Automatikbetrieb 19–21 Uhr bei Anwesenheit; verlässt man Zuhause oder verriegelt das Tedee-Schloss, wird abgeschaltet. Automatische Starts sind von der manuellen 60-Minuten-Zeitbegrenzung ausgenommen. Das Schloss erkennt nur Verriegeln, nicht das bloße Schließen der Tür. Eine bereits laufende manuelle 60-Minuten-Frist bleibt auch beim automatischen 19-Uhr-Start bestehen und hat Vorrang."
+"triggers":
+  -
+    "trigger": "time"
+    "at": "19:00:00"
+    "id": "start"
+  -
+    "trigger": "time"
+    "at": "21:00:00"
+    "id": "stop"
+  -
+    "trigger": "state"
+    "entity_id": "person.fabian_herz"
+    "to": "home"
+    "id": "start"
+  -
+    "trigger": "state"
+    "entity_id": "person.fabian_herz"
+    "from": "home"
+    "id": "stop"
+  -
+    "trigger": "state"
+    "entity_id": "lock.wohnungstur"
+    "to": "locked"
+    "id": "door_locked"
+"actions":
+  -
+    "choose":
+      -
+        "conditions":
+          -
+            "condition": "trigger"
+            "id": "start"
+          -
+            "condition": "time"
+            "after": "19:00:00"
+            "before": "21:00:00"
+          -
+            "condition": "state"
+            "entity_id": "person.fabian_herz"
+            "state": "home"
+        "sequence":
+          -
+            "action": "light.turn_on"
+            "target":
+              "entity_id": "light.smart_humidifier_26030575739026641101c4e7ae293182_dnd"
+          -
+            "action": "light.turn_off"
+            "target":
+              "entity_id": "light.smart_humidifier_26030575739026641101c4e7ae293182"
+          -
+            "action": "input_boolean.turn_on"
+            "target":
+              "entity_id": "input_boolean.wohnzimmer_diffusor_automatikstart_aktiv"
+          -
+            "action": "select.select_option"
+            "target":
+              "entity_id": "select.smart_humidifier_26030575739026641101c4e7ae293182_spray"
+            "data":
+              "option": "on"
+          -
+            "wait_template": "{{ is_state('select.smart_humidifier_26030575739026641101c4e7ae293182_spray', 'on') }}"
+            "timeout": "00:00:15"
+            "continue_on_timeout": true
+          -
+            "delay": "00:00:02"
+          -
+            "action": "input_boolean.turn_off"
+            "target":
+              "entity_id": "input_boolean.wohnzimmer_diffusor_automatikstart_aktiv"
+      -
+        "conditions":
+          -
+            "condition": "trigger"
+            "id":
+              - "stop"
+              - "door_locked"
+        "sequence":
+          -
+            "action": "select.select_option"
+            "target":
+              "entity_id": "select.smart_humidifier_26030575739026641101c4e7ae293182_spray"
+            "data":
+              "option": "off"
+          -
+            "action": "timer.cancel"
+            "target":
+              "entity_id": "timer.wohnzimmer_diffusor_manueller_lauf"
+          -
+            "action": "input_boolean.turn_off"
+            "target":
+              "entity_id": "input_boolean.wohnzimmer_diffusor_automatikstart_aktiv"
+"mode": "restart"

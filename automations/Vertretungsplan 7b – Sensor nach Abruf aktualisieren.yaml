@@ -1,0 +1,53 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1788759504227"
+"alias": "Vertretungsplan 7b – Sensor nach Abruf aktualisieren"
+"description": "Aktualisiert den REST-Sensor während der morgendlichen und abendlichen Abruffenster des Vertretungsplan-Containers."
+"triggers":
+  -
+    "at": "06:55:00"
+    "trigger": "time"
+  -
+    "at": "07:00:00"
+    "trigger": "time"
+  -
+    "at": "07:05:00"
+    "trigger": "time"
+  -
+    "at": "07:10:00"
+    "trigger": "time"
+  -
+    "at": "07:15:00"
+    "trigger": "time"
+  -
+    "at": "07:20:00"
+    "trigger": "time"
+  -
+    "at": "07:25:00"
+    "trigger": "time"
+  -
+    "at": "17:55:00"
+    "trigger": "time"
+  -
+    "at": "18:00:00"
+    "trigger": "time"
+  -
+    "at": "18:05:00"
+    "trigger": "time"
+  -
+    "at": "18:10:00"
+    "trigger": "time"
+  -
+    "at": "18:15:00"
+    "trigger": "time"
+  -
+    "at": "18:20:00"
+    "trigger": "time"
+  -
+    "at": "18:25:00"
+    "trigger": "time"
+"actions":
+  -
+    "action": "homeassistant.update_entity"
+    "target":
+      "entity_id": "sensor.vertretungsplan_7b"
+"mode": "single"
