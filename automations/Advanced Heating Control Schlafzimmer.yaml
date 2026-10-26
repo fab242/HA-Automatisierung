@@ -1,0 +1,28 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1709559417153"
+"alias": "Advanced Heating Control Schlafzimmer"
+"description": ""
+"use_blueprint":
+  "path": "panhans/advanced_heating_control.yaml"
+  "input":
+    "input_trvs":
+      - "climate.tado_smart_radiator_thermostat_va1632245248"
+    "input_temperature_sensor": "sensor.schlafzimmer_klima_sensor_temperature"
+    "input_windows":
+      - "binary_sensor.schlafzimmer_fenster_sensor_contact"
+    "input_schedulers":
+      - "schedule.heizung_schlafzimmer"
+    "input_windows_reaction_time_open":
+      "hours": 0
+      "minutes": 0
+      "seconds": 0
+    "input_windows_reaction_time_close":
+      "hours": 0
+      "minutes": 0
+      "seconds": 0
+    "input_window_open_temperature": 5
+    "input_persons":
+      - "person.fabian_herz"
+    "input_proximity": "914f19f3514c7ee7531339379ade0045"
+    "input_mode_winter": "input_boolean.heizzeit_schalter"
+    "input_mode_outside_temperature": "weather.forecast_erfurt"

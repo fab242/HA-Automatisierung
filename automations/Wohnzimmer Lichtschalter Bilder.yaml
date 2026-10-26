@@ -1,0 +1,20 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1785686659390"
+"alias": "Wohnzimmer Lichtschalter Bilder"
+"description": ""
+"triggers":
+  -
+    "domain": "mqtt"
+    "device_id": "b2b84891e645384755c75e4697e5cdb2"
+    "type": "action"
+    "subtype": "single"
+    "trigger": "device"
+"conditions": []
+"actions":
+  -
+    "action": "switch.toggle"
+    "metadata": {}
+    "target":
+      "entity_id": "switch.wohnzimmer_wand_licht"
+    "data": {}
+"mode": "single"

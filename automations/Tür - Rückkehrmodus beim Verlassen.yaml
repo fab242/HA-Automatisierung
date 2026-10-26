@@ -1,0 +1,17 @@
+# Home Assistant automation export | 2026-10-26
+"id": "tur_ruckkehrmodus_beim_verlassen"
+"alias": "Tür: Rückkehrmodus beim Verlassen"
+"description": "Merkt Fabians Verlassen der Zuhause-Zone, damit HomeKit beim Zurückkommen auch bei unverschlossener Wohnungstür Öffnen anbietet. Kein Türbefehl wird automatisch ausgeführt."
+"triggers":
+  -
+    "trigger": "zone"
+    "entity_id": "person.fabian_herz"
+    "zone": "zone.home"
+    "event": "leave"
+"conditions": []
+"actions":
+  -
+    "action": "input_boolean.turn_on"
+    "target":
+      "entity_id": "input_boolean.tur_ruckkehrmodus"
+"mode": "single"

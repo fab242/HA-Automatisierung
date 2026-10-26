@@ -1,0 +1,63 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1781854198711"
+"alias": "Schlafzimmer Bettlicht"
+"description": "Beide Zigbee-Buttons und die Dashboard-Kachel steuern den gemeinsamen Bettlicht-Helfer. Seine Zustandsänderung sendet genau einen passenden IR-Befehl über Tuya Smart Life Local."
+"triggers":
+  -
+    "trigger": "event.received"
+    "target":
+      "entity_id":
+        - "event.schlafzimmer_licht_button_1_action"
+        - "event.schlafzimmer_licht_button_2_action"
+    "options":
+      "event_type":
+        - "single"
+    "id": "toggle"
+  -
+    "trigger": "state"
+    "entity_id": "input_boolean.schlafzimmer_bettlicht"
+    "from": "off"
+    "to": "on"
+    "id": "on"
+  -
+    "trigger": "state"
+    "entity_id": "input_boolean.schlafzimmer_bettlicht"
+    "from": "on"
+    "to": "off"
+    "id": "off"
+"conditions": []
+"actions":
+  -
+    "choose":
+      -
+        "conditions":
+          -
+            "condition": "trigger"
+            "id": "toggle"
+        "sequence":
+          -
+            "action": "input_boolean.toggle"
+            "target":
+              "entity_id": "input_boolean.schlafzimmer_bettlicht"
+      -
+        "conditions":
+          -
+            "condition": "trigger"
+            "id": "on"
+        "sequence":
+          -
+            "action": "button.press"
+            "target":
+              "entity_id": "button.other_schlafzimmer_bettlicht_an"
+      -
+        "conditions":
+          -
+            "condition": "trigger"
+            "id": "off"
+        "sequence":
+          -
+            "action": "button.press"
+            "target":
+              "entity_id": "button.other_schlafzimmer_bettlicht_au"
+"mode": "queued"
+"max": 10

@@ -1,0 +1,28 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1775222859163"
+"alias": "Wand Licht Sonnenuntergang"
+"description": ""
+"triggers":
+  -
+    "trigger": "sun"
+    "event": "sunset"
+    "offset": 0
+"conditions":
+  -
+    "condition": "state"
+    "entity_id": "person.fabian_herz"
+    "state":
+      - "home"
+  -
+    "condition": "state"
+    "entity_id": "switch.wohnzimmer_wand_licht"
+    "state":
+      - "off"
+"actions":
+  -
+    "action": "switch.turn_on"
+    "metadata": {}
+    "target":
+      "entity_id": "switch.wohnzimmer_wand_licht"
+    "data": {}
+"mode": "single"

@@ -1,0 +1,32 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1792490059859"
+"alias": "Psychotherapie-Termine: Überwachung ausgefallen"
+"description": "Warnt per Push aufs Fabphone, wenn der Unraid-Browser 30 Minuten lang kein Suchergebnis geschickt hat."
+"triggers":
+  -
+    "entity_id": "input_datetime.psychotherapie_letzte_prufung"
+    "for":
+      "minutes": 30
+    "trigger": "state"
+"conditions":
+  -
+    "condition": "not"
+    "conditions":
+      -
+        "condition": "state"
+        "entity_id": "input_datetime.psychotherapie_letzte_prufung"
+        "state":
+          - "unknown"
+          - "unavailable"
+"actions":
+  -
+    "action": "notify.mobile_app_fabphone"
+    "continue_on_error": true
+    "data":
+      "title": "⚠️ 116117-Terminüberwachung"
+      "message": "Seit 30 Minuten keine Meldung vom Unraid-Firefox (Port 5810)."
+      "data":
+        "url": "http://192.168.0.83:5810"
+        "clickAction": "http://192.168.0.83:5810"
+        "tag": "psychotherapie_116117_stoerung"
+"mode": "single"

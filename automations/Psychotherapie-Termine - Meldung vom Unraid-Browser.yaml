@@ -1,0 +1,107 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1792490050144"
+"alias": "Psychotherapie-Termine: Meldung vom Unraid-Browser"
+"description": "Empfängt alle 5 Minuten das Ergebnis der 116117-Suche (Userscript im Firefox auf dem Unraid). Neue freie Termine: WhatsApp an Janin Herz + Push aufs Fabphone. Störungen: nur Push aufs Fabphone."
+"triggers":
+  -
+    "allowed_methods":
+      - "POST"
+    "local_only": true
+    "trigger": "webhook"
+    "webhook_id": !secret psychotherapie_termine_webhook_id
+"actions":
+  -
+    "variables":
+      "alte_signatur": "{{ states('input_text.psychotherapie_termine_signatur') }}"
+      "anzahl": "{{ trigger.json.anzahl | default(0) | int(0) }}"
+      "details": "{{ trigger.json.details | default('') }}"
+      "link": "{{ trigger.json.url | default('https://www.116117-termine.de') }}"
+      "signatur": "{{ (trigger.json.signatur | default(''))[:250] }}"
+      "status": "{{ trigger.json.status | default('fehler') }}"
+  -
+    "action": "input_datetime.set_datetime"
+    "data":
+      "timestamp": "{{ now().timestamp() }}"
+    "target":
+      "entity_id": "input_datetime.psychotherapie_letzte_prufung"
+  -
+    "choose":
+      -
+        "alias": "Suche erfolgreich"
+        "conditions":
+          -
+            "condition": "template"
+            "value_template": "{{ status == 'ok' }}"
+        "sequence":
+          -
+            "action": "input_number.set_value"
+            "data":
+              "value": "{{ anzahl }}"
+            "target":
+              "entity_id": "input_number.psychotherapie_termine_frei"
+          -
+            "else":
+              -
+                "if":
+                  -
+                    "condition": "template"
+                    "value_template": "{{ anzahl == 0 and alte_signatur != '' }}"
+                "then":
+                  -
+                    "action": "input_text.set_value"
+                    "data":
+                      "value": ""
+                    "target":
+                      "entity_id": "input_text.psychotherapie_termine_signatur"
+            "if":
+              -
+                "condition": "template"
+                "value_template": "{{ anzahl > 0 and signatur != alte_signatur }}"
+            "then":
+              -
+                "action": "notify.mobile_app_fabphone"
+                "continue_on_error": true
+                "data":
+                  "title": "🗓️ 116117: {{ anzahl }} {{ 'Termin' if anzahl == 1 else 'Termine' }} frei"
+                  "message": "{{ details }}"
+                  "data":
+                    "url": "{{ link }}"
+                    "clickAction": "{{ link }}"
+                    "tag": "psychotherapie_116117"
+              -
+                "action": "rest_command.whatsapp_janin"
+                "data":
+                  "message": "🗓️ 116117: {{ anzahl }} {{ 'Termin' if anzahl == 1 else 'Termine' }} für die psychotherapeutische Sprechstunde frei!\n{{ details }}\n\nJetzt buchen: {{ link }}"
+                "continue_on_error": true
+              -
+                "action": "input_text.set_value"
+                "data":
+                  "value": "{{ signatur }}"
+                "target":
+                  "entity_id": "input_text.psychotherapie_termine_signatur"
+    "default":
+      -
+        "alias": "Seite blockiert oder Fehler – nur einmal melden"
+        "if":
+          -
+            "condition": "template"
+            "value_template": "{{ alte_signatur != 'stoerung' }}"
+        "then":
+          -
+            "action": "notify.mobile_app_fabphone"
+            "continue_on_error": true
+            "data":
+              "title": "⚠️ 116117-Terminüberwachung"
+              "message": "{{ 'Die Seite verlangt eine Sicherheitsprüfung' if status == 'blockiert' else 'Abfrage fehlgeschlagen' }} – bitte im Unraid-Firefox (Port 5810) nachsehen. {{ details }}"
+              "data":
+                "url": "http://192.168.0.83:5810"
+                "clickAction": "http://192.168.0.83:5810"
+                "tag": "psychotherapie_116117_stoerung"
+          -
+            "action": "input_text.set_value"
+            "data":
+              "value": "stoerung"
+            "target":
+              "entity_id": "input_text.psychotherapie_termine_signatur"
+"max": 5
+"mode": "queued"

@@ -1,0 +1,23 @@
+# Home Assistant automation export | 2026-10-26
+"id": "1791445616054"
+"alias": "Morgenroutine bei Abwesenheit stoppen"
+"description": "Stoppt die laufende Morgenroutine samt Spotify-Flex-Durchsage, sobald Fabian die Zuhause-Zone verlässt."
+"triggers":
+  -
+    "trigger": "state"
+    "entity_id": "person.fabian_herz"
+    "from": "home"
+"conditions":
+  -
+    "condition": "state"
+    "entity_id": "script.morgenroutine_fabian"
+    "state": "on"
+"actions":
+  -
+    "action": "script.turn_off"
+    "target":
+      "entity_id": "script.morgenroutine_fabian"
+  -
+    "action": "spotify_flex_app.stop_announcement"
+    "data": {}
+"mode": "single"
