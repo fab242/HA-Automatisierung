@@ -50,3 +50,13 @@ Der Aktivierungsstatus ist **nur dokumentiert**; beim Wiedereinspielen separat p
 3. Secret `psychotherapie_termine_webhook_id` sicher und außerhalb von GitHub zur Verfügung stellen.
 4. Bestehenden Aktivierungsstatus berücksichtigen, bevor ggf. Automatisierungen geladen werden.
 5. Konfiguration vor einem **separat freizugebenden** Live-Import prüfen. Dieser Export alleine verändert HA nicht.
+
+## GitHub-Dokumentation – PR #2 (Prüfstand 29.10.2026)
+
+- **Pull Request:** [#2 – lokale Agentenregeln und GitHub-Übergabe v1.2.1](https://github.com/fab242/HA-Automatisierung/pull/2).
+- **Bestätigter Merge:** 28.10.2026, 18:28:58 UTC (19:28:58 MEZ), durch den GitHub-Account `fab242` nach `main`.
+- **Merge-Commit:** `d4c8b3d5b6188371cb4ef97f974577787abee812`.
+- **Änderungsumfang:** Ausschließlich `AGENTS.md` und `CLAUDE.md` neu hinzugefügt; insgesamt 91 hinzugefügte Zeilen, keine Löschungen. Die 26 Automatisierungs-YAML-Dateien blieben unverändert.
+- **Freigabenachweis:** Bei der lesenden GitHub-Prüfung vom 29.10.2026 war keine gesonderte ausdrückliche Mergefreigabe in der PR-Beschreibung, den Kommentaren, Reviews oder dem GitHub-Ereignisverlauf dokumentiert. Die ursprüngliche PR-Beschreibung schloss einen Merge ohne separate Freigabe ausdrücklich aus.
+- **Einordnung:** Der Merge ist technisch bestätigt. Ob eine separate Freigabe außerhalb von GitHub erteilt wurde, lässt sich anhand der geprüften GitHub-Daten nicht feststellen. Ein fehlender GitHub-Nachweis ist kein Beleg dafür, dass keine Freigabe erteilt wurde.
+- **Home Assistant:** Dieser Vorgang betrifft ausschließlich GitHub-Dokumentation. Er bestätigt weder eine HA-Synchronisierung noch einen Live-Eingriff oder eine Freigabe hierfür.
