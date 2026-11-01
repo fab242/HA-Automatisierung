@@ -11,7 +11,7 @@ Einmaliger, lesender Export der **26 Home-Assistant-Automatisierungen** vom **26
 
 ## Dateinamen und HA-Aliasse
 
-Grundsätzlich entspricht `automations/<HA-Alias>.yaml` exakt dem Alias. Fünf ausdrücklich genehmigte Ausnahmen vermeiden in Dateisystempfaden unzulässige Zeichen; die `alias`-Felder **innerhalb der YAML-Dateien bleiben unverändert**:
+Grundsätzlich entspricht `automations/<HA-Alias>.yaml` exakt dem Alias. Beim historischen Export vom 26.10.2026 mussten fünf ausdrücklich genehmigte Dateinamen-Ausnahmen wegen unzulässiger Pfadzeichen verwendet werden; ihre ursprünglichen `alias`-Felder wurden beim Export unverändert übernommen:
 
 | Originalalias in Home Assistant | Dateiname in `automations/` |
 | --- | --- |
@@ -20,6 +20,20 @@ Grundsätzlich entspricht `automations/<HA-Alias>.yaml` exakt dem Alias. Fünf a
 | `Psychotherapie-Termine: Überwachung ausgefallen` | `Psychotherapie-Termine - Überwachung ausgefallen.yaml` |
 | `Tür: Halb verschlossen bereinigen` | `Tür - Halb verschlossen bereinigen.yaml` |
 | `Tür: Rückkehrmodus beim Verlassen` | `Tür - Rückkehrmodus beim Verlassen.yaml` |
+
+### Einmalige Namensmigration – GitHub-Vorbereitung (01.11.2026)
+
+Die obige Tabelle bleibt als **historische Exportdokumentation** erhalten. Auf dem Branch `docs/alias-ausnahmen-migration-v1.0-20261101` werden ausschließlich diese fünf Bestandsautomatisierungen durch neuen YAML-`alias` und identischen Dateistamm gemäß `Bereich_Objekt[_Variante] - Typ - v1.0` für einen Pull Request vorbereitet:
+
+| Historischer HA-Alias | Vorbereiteter neuer Alias | Neuer YAML-Pfad |
+| --- | --- | --- |
+| `Kinderzimmer Schreibtisch Strom Ein/Aus schalten` | `Kinderzimmer_Schreibtisch - Steuerung - v1.0` | `automations/Kinderzimmer_Schreibtisch - Steuerung - v1.0.yaml` |
+| `Psychotherapie-Termine: Meldung vom Unraid-Browser` | `Termine_Psychotherapie - Benachrichtigung - v1.0` | `automations/Termine_Psychotherapie - Benachrichtigung - v1.0.yaml` |
+| `Psychotherapie-Termine: Überwachung ausgefallen` | `Termine_Psychotherapie - Überwachung - v1.0` | `automations/Termine_Psychotherapie - Überwachung - v1.0.yaml` |
+| `Tür: Halb verschlossen bereinigen` | `Tür_Schloss - Korrektur - v1.0` | `automations/Tür_Schloss - Korrektur - v1.0.yaml` |
+| `Tür: Rückkehrmodus beim Verlassen` | `Tür_Rückkehrmodus - Steuerung - v1.0` | `automations/Tür_Rückkehrmodus - Steuerung - v1.0.yaml` |
+
+Die bestehenden `id`-Werte, Trigger, Bedingungen, Aktionen, Modi, Blueprint-Inputs, Referenzen und Secrets bleiben erhalten. Die Entity-IDs der laufenden HA-Automatisierungen sind **nicht** Bestandteil dieser GitHub-Umbenennung; Änderungen daran dürfen nicht stillschweigend erfolgen. Nach der PR-Erstellung sind die Dateien ausschließlich im Arbeitsbranch geändert, **nicht automatisch in `main` oder in Home Assistant**. Merge und jede tatsächliche HA-Live-Umbenennung erfordern jeweils eine eigene ausdrückliche Freigabe. Für die beiden Termin-Automatisierungen ist der deaktivierte HA-Zustand zu bewahren; für die Tür-Automatisierungen sind vor einer HA-Live-Umstellung die Sicherheitsfolgen erneut zu prüfen.
 
 ## Blueprint-Abhängigkeiten
 
@@ -32,7 +46,7 @@ Vor einer späteren Wiederherstellung müssen die jeweiligen Blueprint-Dateien i
 
 ## Vertraulicher Webhook
 
-In `Psychotherapie-Termine - Meldung vom Unraid-Browser.yaml` ist der ursprüngliche, vertrauliche `webhook_id` **nicht gespeichert**. Stattdessen lautet der Feldwert `!secret psychotherapie_termine_webhook_id`. Der ursprüngliche Wert wurde bewusst nicht nach GitHub übertragen oder in die Dokumentation aufgenommen.
+Im historischen Export unter `Psychotherapie-Termine - Meldung vom Unraid-Browser.yaml` (nach GitHub-Vorbereitung: `Termine_Psychotherapie - Benachrichtigung - v1.0.yaml`) ist der ursprüngliche, vertrauliche `webhook_id` **nicht gespeichert**. Stattdessen lautet der Feldwert `!secret psychotherapie_termine_webhook_id`. Der ursprüngliche Wert wurde bewusst nicht nach GitHub übertragen oder in die Dokumentation aufgenommen.
 
 Für einen eventuellen Import muss der Secret-Wert **außerhalb dieses Repositories** in einer sicheren `secrets.yaml` hinterlegt oder über einen sicheren Wiederherstellungsweg gesetzt werden. Ohne diesen Wert ist diese Automation nicht vollständig wiederherstellbar. **Kein** `secrets.yaml` und keine Tokens/Passwörter nach GitHub committen.
 

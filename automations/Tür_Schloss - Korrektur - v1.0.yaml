@@ -1,6 +1,6 @@
 # Home Assistant automation export | 2026-10-26
 "id": "tur_halb_verschlossen_bereinigen"
-"alias": "Tür: Halb verschlossen bereinigen"
+"alias": "Tür_Schloss - Korrektur - v1.0"
 "description": "Nach Schlüsselbedienung bleibt die Tedee in 'halb verschlossen' (HA: unknown) stehen. Nach 30 s fährt das Schloss in eine saubere Endstellung: Fabian zuhause → entriegeln, sonst → verriegeln. Danach 5 Minuten Sperre gegen Motor-Schleifen."
 "triggers":
   -
