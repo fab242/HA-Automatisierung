@@ -1,5 +1,21 @@
 # STATUS – Home Assistant Automatisierungen
 
+## Vorgeschlagene Konsolidierung „Bad Licht“ – 01.11.2026 (nur Arbeitsbranch)
+
+**Geltungsbereich:** Dieser Abschnitt dokumentiert einen noch nicht nach `main` gemergten Änderungsvorschlag. Die nachfolgende Inventartabelle ist weiterhin die **historische HA-Bestandsaufnahme vom 26.10.2026** und darf nicht als aktueller GitHub-Dateibestand verstanden werden.
+
+- Ziel-Automatisierung: `Bad Licht` / `1779173002432`, Datei `automations/Bad Licht.yaml` (bestehende ID und Alias bleiben erhalten).
+- Eingegliederte Automation: `Bad Licht Button` / `1780301239401`; ihre Datei `automations/Bad Licht Button.yaml` entfällt auf diesem Branch. Der Funkbutton-Trigger `single` wird von `Bad Licht` übernommen.
+- Vorhandener Wandschalter-Trigger `single_up` bleibt erhalten. Auslöser zusätzlich: Schaltzustandswechsel beider Ausgänge, Home-Assistant-Start und minütlicher Abgleich.
+- Ausgänge: `switch.bad_licht_wandschalter_up` (führend) und `switch.bad_licht_spiegel_outlet` (folgend). Der zuvor von „Bad Licht Button“ bediente, während der Planung nicht verfügbare `switch.bad_smart_switch` ist ausdrücklich **nicht mehr** in der Steuerung enthalten.
+- Bei Funkbutton-Druck werden beide Ausgänge ausdrücklich ein- oder ausgeschaltet, abhängig vom Zustand des Wandschalters. Bei externen Zustandsschwankungen wird nur der Spiegel an den Wandschalter angepasst; keine `switch.toggle`-Aktion. Unbekannte/nicht verfügbare Zustände lösen keine unkontrollierte Schaltung aus.
+- `mode: queued` mit maximal 20 Vorgängen, kurzer Entprell-/Zustandsverzögerung für den Wandschalter-Event und bis zu 3 Sekunden Warten auf die Wall-Relay-Zustandsbestätigung bei Funkbutton-Druck.
+- Erwarteter GitHub-Dateibestand **nach Merge**: 25 Automatisierungs-YAML-Dateien (ursprünglich 26). Ein Merge ist **nicht** freigegeben.
+- **Prüfungen:** YAML lokal mit PyYAML erfolgreich geparst; Schlüssel/Trigger-IDs/Ausgänge und fehlende `toggle`-Befehle geprüft; 48 modellierte Zustandskombinationen (inkl. `unknown`/`unavailable`) bestanden. Keine Ausführung oder HA-Konfigurationsvalidierung an der laufenden Instanz.
+- **Wichtig für eine spätere HA-Umsetzung:** Bis zu einer gesonderten Live-Freigabe bleiben **beide** ursprünglichen HA-Automatisierungen aktiv. Vor Aktivierung der zusammengeführten Automation muss die alte `Bad Licht Button`-Automation separat deaktiviert/entfernt werden, um doppelte Schaltaktionen zu verhindern. Auch der Austausch von `Bad Licht`, ein Reload oder Änderungen an HA bedürfen eigener ausdrücklicher Freigaben.
+- Physikalisch gleichzeitiges Schalten kann wegen Funk-/Relaisverzögerungen oder Ausfällen nicht absolut garantiert werden; Fehlzustände werden nachgeführt, sobald die betroffenen Entitäten gültige Zustände melden.
+
+
 **Erfassung:** 26.10.2026 · **Quelle:** Home Assistant (lesender Einzelabruf) · **Ziel:** `fab242/HA-Automatisierung`.
 
 - **26** Automatisierungen erfasst und als separate YAML-Dateien für den Pull Request vorgesehen.

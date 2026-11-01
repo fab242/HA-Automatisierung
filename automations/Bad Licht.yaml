@@ -1,21 +1,106 @@
-# Home Assistant automation export | 2026-10-26
-"id": "1779173002432"
-"alias": "Bad Licht"
-"description": ""
-"triggers":
-  -
-    "domain": "mqtt"
-    "device_id": "94fd7b2aac3191763f2078b84aed39e4"
-    "type": "action"
-    "subtype": "single_up"
-    "metadata": {}
-    "trigger": "device"
-"conditions": []
-"actions":
-  -
-    "action": "switch.toggle"
-    "metadata": {}
-    "data": {}
-    "target":
-      "entity_id": "switch.bad_licht_spiegel_outlet"
-"mode": "single"
+id: '1779173002432'
+alias: Bad Licht
+description: >-
+  Gemeinsame Badlicht-Steuerung: Wandschalter und Funkbutton bleiben Auslöser.
+  Der Wandschalter ist führend; der Spiegel wird auf denselben Zustand
+  nachgeführt. Unbekannte/nicht verfügbare Zustände werden nicht geschaltet.
+triggers:
+  - trigger: device
+    domain: mqtt
+    device_id: 94fd7b2aac3191763f2078b84aed39e4
+    type: action
+    subtype: single_up
+    id: wall_press
+  - trigger: device
+    domain: mqtt
+    device_id: 55e2580d25fe68cccf47ad6723197047
+    type: action
+    subtype: single
+    id: button_press
+  - trigger: state
+    entity_id: switch.bad_licht_wandschalter_up
+    to: 'on'
+    id: reconcile
+  - trigger: state
+    entity_id: switch.bad_licht_wandschalter_up
+    to: 'off'
+    id: reconcile
+  - trigger: state
+    entity_id: switch.bad_licht_spiegel_outlet
+    to: 'on'
+    id: reconcile
+  - trigger: state
+    entity_id: switch.bad_licht_spiegel_outlet
+    to: 'off'
+    id: reconcile
+  - trigger: homeassistant
+    event: start
+    id: reconcile
+  - trigger: time_pattern
+    minutes: '/1'
+    id: reconcile
+conditions: []
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: button_press
+        sequence:
+          - condition: template
+            value_template: >-
+              {{ states('switch.bad_licht_wandschalter_up') in ['on', 'off']
+                 and states('switch.bad_licht_spiegel_outlet') in ['on', 'off'] }}
+          - if:
+              - condition: state
+                entity_id: switch.bad_licht_wandschalter_up
+                state: 'off'
+            then:
+              - action: switch.turn_on
+                target:
+                  entity_id:
+                    - switch.bad_licht_wandschalter_up
+                    - switch.bad_licht_spiegel_outlet
+              - wait_template: "{{ is_state('switch.bad_licht_wandschalter_up', 'on') }}"
+                timeout: '00:00:03'
+                continue_on_timeout: true
+            else:
+              - action: switch.turn_off
+                target:
+                  entity_id:
+                    - switch.bad_licht_wandschalter_up
+                    - switch.bad_licht_spiegel_outlet
+              - wait_template: "{{ is_state('switch.bad_licht_wandschalter_up', 'off') }}"
+                timeout: '00:00:03'
+                continue_on_timeout: true
+    default:
+      - if:
+          - condition: trigger
+            id: wall_press
+        then:
+          - delay:
+              milliseconds: 350
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: switch.bad_licht_wandschalter_up
+                state: 'on'
+              - condition: state
+                entity_id: switch.bad_licht_spiegel_outlet
+                state: 'off'
+            sequence:
+              - action: switch.turn_on
+                target:
+                  entity_id: switch.bad_licht_spiegel_outlet
+          - conditions:
+              - condition: state
+                entity_id: switch.bad_licht_wandschalter_up
+                state: 'off'
+              - condition: state
+                entity_id: switch.bad_licht_spiegel_outlet
+                state: 'on'
+            sequence:
+              - action: switch.turn_off
+                target:
+                  entity_id: switch.bad_licht_spiegel_outlet
+mode: queued
+max: 20
