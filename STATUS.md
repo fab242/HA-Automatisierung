@@ -1,34 +1,36 @@
 # STATUS – Home Assistant Automatisierungen
 
-## Vorgeschlagene Konsolidierung „Bad Licht“ – 01.11.2026 (nur Arbeitsbranch)
+## Bad Licht – GitHub-Zusammenführung und HA-Live-Umstellung abgeschlossen (01.11.2026)
 
-**Geltungsbereich:** Dieser Abschnitt dokumentiert einen noch nicht nach `main` gemergten Änderungsvorschlag. Die nachfolgende Inventartabelle ist weiterhin die **historische HA-Bestandsaufnahme vom 26.10.2026** und darf nicht als aktueller GitHub-Dateibestand verstanden werden.
+**Aktueller Stand:** Die zuvor getrennten Bad-Licht-Automatisierungen wurden zu einer gemeinsamen Steuerung zusammengeführt. Die Live-Umstellung ist erfolgt und die Funktion wurde durch den Nutzer am 01.11.2026 ausdrücklich **als funktional bestätigt**. Die nachstehende Inventartabelle ist dagegen ausschließlich die **historische HA-Bestandsaufnahme vom 26.10.2026**; sie beschreibt nicht den aktuellen GitHub-Dateibestand oder HA-Aktivierungsstatus.
 
-- Ziel-Automatisierung: `Bad Licht` / `1779173002432`, Datei `automations/Bad Licht.yaml` (bestehende ID und Alias bleiben erhalten).
-- Eingegliederte Automation: `Bad Licht Button` / `1780301239401`; ihre Datei `automations/Bad Licht Button.yaml` entfällt auf diesem Branch. Der Funkbutton-Trigger `single` wird von `Bad Licht` übernommen.
-- Vorhandener Wandschalter-Trigger `single_up` bleibt erhalten. Auslöser zusätzlich: Schaltzustandswechsel beider Ausgänge, Home-Assistant-Start und minütlicher Abgleich.
-- Ausgänge: `switch.bad_licht_wandschalter_up` (führend) und `switch.bad_licht_spiegel_outlet` (folgend). Der zuvor von „Bad Licht Button“ bediente, während der Planung nicht verfügbare `switch.bad_smart_switch` ist ausdrücklich **nicht mehr** in der Steuerung enthalten.
-- Bei Funkbutton-Druck werden beide Ausgänge ausdrücklich ein- oder ausgeschaltet, abhängig vom Zustand des Wandschalters. Bei externen Zustandsschwankungen wird nur der Spiegel an den Wandschalter angepasst; keine `switch.toggle`-Aktion. Unbekannte/nicht verfügbare Zustände lösen keine unkontrollierte Schaltung aus.
-- `mode: queued` mit maximal 20 Vorgängen, kurzer Entprell-/Zustandsverzögerung für den Wandschalter-Event und bis zu 3 Sekunden Warten auf die Wall-Relay-Zustandsbestätigung bei Funkbutton-Druck.
-- Erwarteter GitHub-Dateibestand **nach Merge**: 25 Automatisierungs-YAML-Dateien (ursprünglich 26). Ein Merge ist **nicht** freigegeben.
-- **Prüfungen:** YAML lokal mit PyYAML erfolgreich geparst; Schlüssel/Trigger-IDs/Ausgänge und fehlende `toggle`-Befehle geprüft; 48 modellierte Zustandskombinationen (inkl. `unknown`/`unavailable`) bestanden. Keine Ausführung oder HA-Konfigurationsvalidierung an der laufenden Instanz.
-- **Wichtig für eine spätere HA-Umsetzung:** Bis zu einer gesonderten Live-Freigabe bleiben **beide** ursprünglichen HA-Automatisierungen aktiv. Vor Aktivierung der zusammengeführten Automation muss die alte `Bad Licht Button`-Automation separat deaktiviert/entfernt werden, um doppelte Schaltaktionen zu verhindern. Auch der Austausch von `Bad Licht`, ein Reload oder Änderungen an HA bedürfen eigener ausdrücklicher Freigaben.
-- Physikalisch gleichzeitiges Schalten kann wegen Funk-/Relaisverzögerungen oder Ausfällen nicht absolut garantiert werden; Fehlzustände werden nachgeführt, sobald die betroffenen Entitäten gültige Zustände melden.
+- **GitHub:** [PR #4 – Bad Licht synchronisieren](https://github.com/fab242/HA-Automatisierung/pull/4) wurde am 01.11.2026 um 17:00:36 UTC (18:00:36 MEZ) nach `main` gemergt; Merge-Commit `c7fdb1ff842c16e81eb24eddddf3c1e0ad32dc1f`. In `main` liegen nun **25** statt ursprünglich 26 einzelne Automatisierungs-YAML-Dateien.
+- **Gemeinsame Automation:** `Bad Licht` (`automation.bad_licht`), ID `1779173002432`, Datei `automations/Bad Licht.yaml`. Der ursprüngliche MQTT-Wandschalter-Trigger `single_up` und der frühere Funkbutton-Trigger `single` sind beide enthalten. Die frühere Datei `automations/Bad Licht Button.yaml` wurde mit PR #4 aus GitHub entfernt.
+- **Schaltprinzip:** `switch.bad_licht_wandschalter_up` ist führend, `switch.bad_licht_spiegel_outlet` folgt. Abgleich nach Schaltzustandsänderungen, bei HA-Start und minütlich. Explizite `switch.turn_on`-/`switch.turn_off`-Befehle statt `switch.toggle`, Modus `queued` mit `max: 20`; `switch.bad_smart_switch` ist aus der neuen Steuerung ausgeschlossen.
+- **Live-HA-Status, am 01.11.2026 lesend geprüft:** `Bad Licht` (`automation.bad_licht`) **aktiv**. Die frühere `Bad Licht Button` (`automation.bad_licht_button`, ID `1780301239401`) **deaktiviert, aber nicht gelöscht**. Die Live-Änderung wurde zuvor gesondert freigegeben; GitHub synchronisiert nicht automatisch mit HA.
+- **Absicherung:** Beide früheren HA-Automatisierungskonfigurationen wurden vor der Änderung separat gesichert und die Bearbeitungs-Backups überprüft. Ein Rollback war nicht nötig.
+- **Funktionstests:** Vorab YAML-Prüfung und 48 modellierte Zustandsfälle; danach Live-HA-Tests mit Ein-/Aus-Befehlen und erfolgreicher automatischer Nachführung eines gezielt abweichenden Spiegellichtzustands. Der Nutzer meldete bei manuellen Tastentests gemeinsames Schalten der beiden Leuchten und erklärte die Funktion für in Ordnung.
+- **Offene Beobachtung – HA-Zustandsrückmeldung:** Die letzten lesenden Abfragen vom 01.11.2026 meldeten für beide Schalter weiterhin `off` mit `last_changed` um 18:57 Uhr MEZ, obwohl beim manuellen Abschlusstest das Einschalten beschrieben wurde. Die Diskrepanz ist nicht abschließend diagnostiziert. Die positive Nutzerbestätigung ersetzt keinen Nachweis zur Aktualität der HA-Rückmeldungen; es wurden dafür keine weiteren Änderungen vorgenommen.
+- **Grenzen:** Bei Funk- oder Relaislatenz, Verbindungsproblemen oder Geräten, die `unknown`/`unavailable` melden, ist eine physisch jederzeit exakt gleiche Schaltstellung nicht absolut garantierbar.
+- **Diese Dokumentationsaktualisierung:** Ausschließlich `STATUS.md` auf einem separaten Branch/PR. Weder ein weiterer HA-Eingriff noch ein automatischer Merge nach `main` sind Bestandteil dieser Änderung.
 
+---
+
+## Historischer Exportstand vom 26.10.2026
 
 **Erfassung:** 26.10.2026 · **Quelle:** Home Assistant (lesender Einzelabruf) · **Ziel:** `fab242/HA-Automatisierung`.
 
-- **26** Automatisierungen erfasst und als separate YAML-Dateien für den Pull Request vorgesehen.
+- **26** Automatisierungen am 26.10.2026 erfasst und als Einzel-YAML-Dateien exportiert; nach PR #4 enthält GitHub `main` **25**.
 - **21** zur Erfassung in HA aktiv; **5** in HA deaktiviert.
 - Bestehende HA-IDs und Aliasse beibehalten; 5 genehmigte Dateinamens-Ausnahmen.
 - **6** nutzen Blueprints; diese Abhängigkeiten sind in `README.md` dokumentiert.
 - **1** vertraulicher Webhook-Wert wurde nicht exportiert, sondern durch `!secret psychotherapie_termine_webhook_id` ersetzt.
-- **HA bleibt unverändert:** kein Reload, keine Aktivierung/Deaktivierung, kein Live-Import.
-- **GitHub:** Änderungen zunächst ausschließlich im eigenen Arbeitsbranch/PR. Ein Merge nach `main` erfordert eine eigene Freigabe.
+- **Beim ursprünglichen Export am 26.10.2026 blieb HA unverändert.** Die oben dokumentierte, eigens freigegebene Live-Umstellung erfolgte am 01.11.2026.
+- **Historischer Exportablauf:** Änderungen wurden über Arbeitsbranch und PR vorbereitet. PR #4 wurde inzwischen nach `main` gemergt; ein neuer Dokumentations-PR benötigt eine separate Mergefreigabe.
 
-## Inventar und Aktivierungsstatus (Momentaufnahme)
+## Inventar und Aktivierungsstatus (historische Momentaufnahme vom 26.10.2026)
 
-Der Aktivierungsstatus ist **nur dokumentiert**; beim Wiedereinspielen separat prüfen. Kein dauerhafter Sync.
+Die folgenden Aktivierungszustände und Dateinamen dokumentieren **nur den Stand vom 26.10.2026**, nicht den heutigen HA- oder GitHub-Zustand. Seit PR #4 existiert die Datei `Bad Licht Button.yaml` im Repo nicht mehr; die gleichnamige HA-Automation wurde deaktiviert. Kein dauerhafter Sync.
 
 | HA-Alias | HA-Entity-ID | Status in HA | GitHub-Datei |
 | --- | --- | --- | --- |
@@ -38,7 +40,7 @@ Der Aktivierungsstatus ist **nur dokumentiert**; beim Wiedereinspielen separat p
 | Advanced Heating Control Schlafzimmer | `automation.advanced_heating_control_bosse2` | Deaktiviert | [`Advanced Heating Control Schlafzimmer.yaml`](<automations/Advanced Heating Control Schlafzimmer.yaml>) |
 | Advanced Heating Control Wohnzimmer | `automation.neue_automatisierung_kinderzimmer` | Aktiv | [`Advanced Heating Control Wohnzimmer.yaml`](<automations/Advanced Heating Control Wohnzimmer.yaml>) |
 | Bad Licht | `automation.bad_licht` | Aktiv | [`Bad Licht.yaml`](<automations/Bad Licht.yaml>) |
-| Bad Licht Button | `automation.bad_licht_button` | Aktiv | [`Bad Licht Button.yaml`](<automations/Bad Licht Button.yaml>) |
+| Bad Licht Button | `automation.bad_licht_button` | Aktiv (historisch) | `Bad Licht Button.yaml` (historisch; seit PR #4 entfernt) |
 | Batterie unter 15% | `automation.low_battery_level_detection_notification_for_all_battery_sensors` | Aktiv | [`Batterie unter 15%.yaml`](<automations/Batterie unter 15%.yaml>) |
 | Heizung – Fenstersperre | `automation.heizung_fenstersperre` | Aktiv | [`Heizung – Fenstersperre.yaml`](<automations/Heizung – Fenstersperre.yaml>) |
 | Heizzeit – Kalender abgleichen | `automation.heizzeit_an` | Aktiv | [`Heizzeit – Kalender abgleichen.yaml`](<automations/Heizzeit – Kalender abgleichen.yaml>) |
