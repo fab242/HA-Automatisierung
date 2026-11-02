@@ -1,6 +1,6 @@
 # Home Assistant automation export | 2026-10-26
 "id": "1792490050144"
-"alias": "Psychotherapie-Termine: Meldung vom Unraid-Browser"
+"alias": "Termine_Psychotherapie - Benachrichtigung - v1.0"
 "description": "Empfängt alle 5 Minuten das Ergebnis der 116117-Suche (Userscript im Firefox auf dem Unraid). Neue freie Termine: WhatsApp an Janin Herz + Push aufs Fabphone. Störungen: nur Push aufs Fabphone."
 "triggers":
   -

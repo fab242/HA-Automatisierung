@@ -1,5 +1,13 @@
 # STATUS – Home Assistant Automatisierungen
 
+## Namensmigration – fünf geschützte historische Alias-Ausnahmen (GitHub-Vorbereitung, 01.11.2026)
+
+- **Ziel:** Nur die fünf laut README historischen Ausnahmen für den Namensstandard `Bereich_Objekt[_Variante] - Typ - v1.0` auf Branch `docs/alias-ausnahmen-migration-v1.0-20261101` mit Pull Request vorbereiten. Unveränderte Identitäten und Schaltlogik; keine funktionale Versionserhöhung.
+- **Umfang:** fünf YAML-Dateien mit neuem, zum YAML-`alias` exakt passendem Dateinamen; inhaltlich ausschließlich `alias` geändert. README dokumentiert historische Ausnahmen und Zielnamen; die nachstehende Inventarliste bleibt als Exporthistorie erhalten.
+- **IDs und HA-Ausgangslage:** `1776240192114` (aktiv), `1792490050144` (deaktiviert), `1792490059859` (deaktiviert), `tur_halb_verschlossen_bereinigen` (aktiv), `tur_ruckkehrmodus_beim_verlassen` (aktiv). Entitäten und HA-Status sind **nur ein lesend erhobener Ausgangsbefund**; die Änderung bleibt ausschließlich GitHub-Vorbereitung.
+- **Risiken:** Kein automatischer GitHub-/HA-Abgleich; vertraulicher `webhook_id` verbleibt als `!secret`-Referenz. Laufende Türsteuerung und Terminüberwachung sowie externe Abhängigkeiten sind vor gesonderter HA-Live-Freigabe zu verifizieren. Entity-IDs nicht ungefragt verändern.
+- **Freigabetrennung:** Dieser Branch/PR ist **nicht `main`** und beinhaltet weder Merge noch HA-Import, Reload, Aktivierungsänderung oder Umbenennung der laufenden Automationen. Merge und HA-Live-Migration werden unabhängig voneinander ausdrücklich freigegeben.
+
 ## Bad Licht – GitHub-Zusammenführung und HA-Live-Umstellung abgeschlossen (01.11.2026)
 
 **Aktueller Stand:** Die zuvor getrennten Bad-Licht-Automatisierungen wurden zu einer gemeinsamen Steuerung zusammengeführt. Die Live-Umstellung ist erfolgt und die Funktion wurde durch den Nutzer am 01.11.2026 ausdrücklich **als funktional bestätigt**. Die nachstehende Inventartabelle ist dagegen ausschließlich die **historische HA-Bestandsaufnahme vom 26.10.2026**; sie beschreibt nicht den aktuellen GitHub-Dateibestand oder HA-Aktivierungsstatus.
@@ -30,7 +38,7 @@
 
 ## Inventar und Aktivierungsstatus (historische Momentaufnahme vom 26.10.2026)
 
-Die folgenden Aktivierungszustände und Dateinamen dokumentieren **nur den Stand vom 26.10.2026**, nicht den heutigen HA- oder GitHub-Zustand. Seit PR #4 existiert die Datei `Bad Licht Button.yaml` im Repo nicht mehr; die gleichnamige HA-Automation wurde deaktiviert. Kein dauerhafter Sync.
+Die folgenden Aktivierungszustände, HA-Aliasse und historisch beschrifteten Dateinamen dokumentieren **nur den Stand vom 26.10.2026**, nicht den heutigen HA- oder GitHub-Zustand; die fünf angepassten Dateilinks verweisen im Migrations-Branch auf die neuen YAML-Pfade. Seit PR #4 existiert die Datei `Bad Licht Button.yaml` im Repo nicht mehr; die gleichnamige HA-Automation wurde deaktiviert. Kein dauerhafter Sync.
 
 | HA-Alias | HA-Entity-ID | Status in HA | GitHub-Datei |
 | --- | --- | --- | --- |
@@ -44,15 +52,15 @@ Die folgenden Aktivierungszustände und Dateinamen dokumentieren **nur den Stand
 | Batterie unter 15% | `automation.low_battery_level_detection_notification_for_all_battery_sensors` | Aktiv | [`Batterie unter 15%.yaml`](<automations/Batterie unter 15%.yaml>) |
 | Heizung – Fenstersperre | `automation.heizung_fenstersperre` | Aktiv | [`Heizung – Fenstersperre.yaml`](<automations/Heizung – Fenstersperre.yaml>) |
 | Heizzeit – Kalender abgleichen | `automation.heizzeit_an` | Aktiv | [`Heizzeit – Kalender abgleichen.yaml`](<automations/Heizzeit – Kalender abgleichen.yaml>) |
-| Kinderzimmer Schreibtisch Strom Ein/Aus schalten | `automation.kinderzimmer_schreibtisch_strom_ein_aus_schalten` | Aktiv | [`Kinderzimmer Schreibtisch Strom Ein-Aus schalten.yaml`](<automations/Kinderzimmer Schreibtisch Strom Ein-Aus schalten.yaml>) |
+| Kinderzimmer Schreibtisch Strom Ein/Aus schalten | `automation.kinderzimmer_schreibtisch_strom_ein_aus_schalten` | Aktiv | [`Kinderzimmer Schreibtisch Strom Ein-Aus schalten.yaml`](<automations/Kinderzimmer_Schreibtisch - Steuerung - v1.0.yaml>) |
 | Küche LED Unterschrank Spüle | `automation.kuche_led_unterschrank_spule` | Aktiv | [`Küche LED Unterschrank Spüle.yaml`](<automations/Küche LED Unterschrank Spüle.yaml>) |
 | Morgenroutine bei Abwesenheit stoppen | `automation.morgenroutine_bei_abwesenheit_stoppen` | Aktiv | [`Morgenroutine bei Abwesenheit stoppen.yaml`](<automations/Morgenroutine bei Abwesenheit stoppen.yaml>) |
 | Morgenroutine Nachrichten vorbereiten | `automation.morgenroutine_nachrichten_vorbereiten` | Aktiv | [`Morgenroutine Nachrichten vorbereiten.yaml`](<automations/Morgenroutine Nachrichten vorbereiten.yaml>) |
-| Psychotherapie-Termine: Meldung vom Unraid-Browser | `automation.psychotherapie_termine_meldung_vom_unraid_browser` | Deaktiviert | [`Psychotherapie-Termine - Meldung vom Unraid-Browser.yaml`](<automations/Psychotherapie-Termine - Meldung vom Unraid-Browser.yaml>) |
-| Psychotherapie-Termine: Überwachung ausgefallen | `automation.psychotherapie_termine_uberwachung_ausgefallen` | Deaktiviert | [`Psychotherapie-Termine - Überwachung ausgefallen.yaml`](<automations/Psychotherapie-Termine - Überwachung ausgefallen.yaml>) |
+| Psychotherapie-Termine: Meldung vom Unraid-Browser | `automation.psychotherapie_termine_meldung_vom_unraid_browser` | Deaktiviert | [`Psychotherapie-Termine - Meldung vom Unraid-Browser.yaml`](<automations/Termine_Psychotherapie - Benachrichtigung - v1.0.yaml>) |
+| Psychotherapie-Termine: Überwachung ausgefallen | `automation.psychotherapie_termine_uberwachung_ausgefallen` | Deaktiviert | [`Psychotherapie-Termine - Überwachung ausgefallen.yaml`](<automations/Termine_Psychotherapie - Überwachung - v1.0.yaml>) |
 | Schlafzimmer Bettlicht | `automation.schlafzimmer_bettlicht_an` | Aktiv | [`Schlafzimmer Bettlicht.yaml`](<automations/Schlafzimmer Bettlicht.yaml>) |
-| Tür: Halb verschlossen bereinigen | `automation.tur_halb_verschlossen_bereinigen` | Aktiv | [`Tür - Halb verschlossen bereinigen.yaml`](<automations/Tür - Halb verschlossen bereinigen.yaml>) |
-| Tür: Rückkehrmodus beim Verlassen | `automation.tur_ruckkehrmodus_beim_verlassen` | Aktiv | [`Tür - Rückkehrmodus beim Verlassen.yaml`](<automations/Tür - Rückkehrmodus beim Verlassen.yaml>) |
+| Tür: Halb verschlossen bereinigen | `automation.tur_halb_verschlossen_bereinigen` | Aktiv | [`Tür - Halb verschlossen bereinigen.yaml`](<automations/Tür_Schloss - Korrektur - v1.0.yaml>) |
+| Tür: Rückkehrmodus beim Verlassen | `automation.tur_ruckkehrmodus_beim_verlassen` | Aktiv | [`Tür - Rückkehrmodus beim Verlassen.yaml`](<automations/Tür_Rückkehrmodus - Steuerung - v1.0.yaml>) |
 | Vertretungsplan 7b – Sensor nach Abruf aktualisieren | `automation.vertretungsplan_7b_sensor_nach_abruf_aktualisieren` | Aktiv | [`Vertretungsplan 7b – Sensor nach Abruf aktualisieren.yaml`](<automations/Vertretungsplan 7b – Sensor nach Abruf aktualisieren.yaml>) |
 | Wand Licht Sonnenuntergang | `automation.wand_licht_sonnenuntergang` | Aktiv | [`Wand Licht Sonnenuntergang.yaml`](<automations/Wand Licht Sonnenuntergang.yaml>) |
 | Wohnzimmer Diffusor – 19–21 Uhr bei Anwesenheit | `automation.wohnzimmer_diffusor_19_21_uhr_bei_anwesenheit` | Aktiv | [`Wohnzimmer Diffusor – 19–21 Uhr bei Anwesenheit.yaml`](<automations/Wohnzimmer Diffusor – 19–21 Uhr bei Anwesenheit.yaml>) |

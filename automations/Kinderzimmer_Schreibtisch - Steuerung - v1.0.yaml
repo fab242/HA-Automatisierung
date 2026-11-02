@@ -1,6 +1,6 @@
 # Home Assistant automation export | 2026-10-26
 "id": "1776240192114"
-"alias": "Kinderzimmer Schreibtisch Strom Ein/Aus schalten"
+"alias": "Kinderzimmer_Schreibtisch - Steuerung - v1.0"
 "description": "Einfacher Tastendruck auf Kinderzimmer Schreibtisch Schalter schaltet die beiden Schreibtisch-Steckdosen um."
 "triggers":
   -

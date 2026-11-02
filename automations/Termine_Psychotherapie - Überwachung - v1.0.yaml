@@ -1,6 +1,6 @@
 # Home Assistant automation export | 2026-10-26
 "id": "1792490059859"
-"alias": "Psychotherapie-Termine: Überwachung ausgefallen"
+"alias": "Termine_Psychotherapie - Überwachung - v1.0"
 "description": "Warnt per Push aufs Fabphone, wenn der Unraid-Browser 30 Minuten lang kein Suchergebnis geschickt hat."
 "triggers":
   -
