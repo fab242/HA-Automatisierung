@@ -11,7 +11,7 @@
 - **Exklusives neues Skript:** `scripts/Tür_Schloss - Korrektur - v2.0.yaml`,
   erwartete Entity-ID `script.tur_schloss_korrektur`, `mode: single`.
   Kein zweiter Skriptlauf während eines hängenden Schlossaufrufs.
-- **Sperre:** persistenter `input_datetime.tur_schloss_letzte_korrektur`
+- **Nachbesserung:** Zeitstempel und fünfminütiger Delay liegen\n  ausschließlich in den beiden Motorzweigen. Bei Sensorwechsel oder\n  unklarer Anwesenheit wird kein Zweig gewählt: weder Motorbefehl\n  noch neuer Zeitstempel noch unnötige fünfminütige Sperre.\n  Statische Regression: \`tests/test_tuer_schloss_v2.py\` (Python + PyYAML).\n- **Sperre:** persistenter `input_datetime.tur_schloss_letzte_korrektur`
   mindestens 300 Sekunden ab Versuchsbeginn; nach erfolgreichem
   Motor-Serviceaufruf zusätzliche fünfminütige Exklusivität. Kein
   Motorbefehl bei fehlendem/ungültigem Helfer, unklarem Anwesenheits-
