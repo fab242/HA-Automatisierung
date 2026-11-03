@@ -1,0 +1,56 @@
+# GitHub-Entwurf, kein automatisches HA-Deployment.
+# Als eigenständiges HA-Skript mit Entity-ID script.tur_schloss_korrektur
+# anlegen. Nicht als Eintrag in automations/ importieren.
+alias: Tür_Schloss - Korrektur - v2.0
+description: >-
+  Exklusive Schlosskorrektur. Sperrt erneute Starts während eines laufenden
+  Motoraufrufs und für mindestens 300 Sekunden ab Beginn des Motorversuchs.
+  Nach erfolgreicher Service-Rückkehr zusätzlich 300 Sekunden Sperre.
+mode: single
+max_exceeded: warning
+sequence:
+  - condition: state
+    entity_id: binary_sensor.wohnungstur_halb_verschlossen
+    state: "on"
+  - condition: template
+    value_template: >-
+      {{ states('person.fabian_herz') not in ['unknown', 'unavailable'] }}
+  - condition: template
+    value_template: >-
+      {% set helper = 'input_datetime.tur_schloss_letzte_korrektur' %}
+      {% set last = as_timestamp(states(helper), none) %}
+      {% set elapsed = as_timestamp(now()) - last if last is not none else -1 %}
+      {{ has_value(helper) and elapsed >= 300 }}
+  # Zuerst persistente Sperre schreiben. Ein Fehler stoppt die Sequenz
+  # (kein continue_on_error), bevor ein Motorbefehl gesendet wird.
+  - action: input_datetime.set_datetime
+    target:
+      entity_id: input_datetime.tur_schloss_letzte_korrektur
+    data:
+      timestamp: "{{ now().timestamp() | int }}"
+  # Anwesenheit kann sich zwischen Prüfung und Motoraufruf ändern.
+  - condition: state
+    entity_id: binary_sensor.wohnungstur_halb_verschlossen
+    state: "on"
+  - choose:
+      - conditions:
+          - condition: state
+            entity_id: person.fabian_herz
+            state: home
+        sequence:
+          - action: lock.unlock
+            target:
+              entity_id: lock.wohnungstur
+      - conditions:
+          - condition: template
+            value_template: >-
+              {{ states('person.fabian_herz') not in ['home', 'unknown', 'unavailable'] }}
+        sequence:
+          - action: lock.lock
+            target:
+              entity_id: lock.wohnungstur
+  # Während dieser Zeit ist mode: single weiter aktiv.
+  # Bei einem Servicefehler kann die Sequenz vorher abbrechen; der
+  # persistente Zeitstempel schützt dann für 300 Sekunden ab Versuchsbeginn.
+  - delay:
+      minutes: 5
