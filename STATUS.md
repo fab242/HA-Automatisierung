@@ -22,6 +22,25 @@
   Alle diese Schritte benötigen ihre jeweils gesonderte ausdrückliche Freigabe.
 
 
+### Sicherheitsnachbesserung zu PR #9 (03.11.2026)
+
+- Sensor muss zum Ausführungszeitpunkt weiterhin `on` sein;
+  `person.fabian_herz` darf nicht `unknown`/`unavailable` sein.
+  Auch vor dem eigentlichen Motorbefehl wird die Anwesenheit erneut
+  geprüft; bei unklarem Zustand erfolgt kein Schlossbefehl.
+- Der 300-Sekunden-Zeitstempel wird vor dem Motorbefehl gesetzt.
+  Die Sperre ist nicht exakt identisch zum bisherigen fünfminütigen
+  Delay nach dem Serviceaufruf. Langer/hängender Serviceaufruf kann
+  `mode: queued` und damit den Rückkehrmodus verzögern.
+- Ohne gültigen Datum-und-Uhrzeit-Helfer ist der Schlosszweig
+  absichtlich inaktiv; `input_datetime.tur_schloss_letzte_korrektur`
+  existiert in HA derzeit nicht.
+- Offen: HA-Konfigurationsvalidierung des neuen YAML, kontrollierte
+  Motor-/Neustart-/Fehler-/Parallelitätstests und externe
+  Entity-ID-Verbraucher. Keine CI- oder Live-Testfreigabe behaupten.
+- Kein Merge, keine HA-Live-Änderung. Siehe README für
+  Migrations- und Rollback-Checkliste.
+
 ## Namensmigration – fünf historische Alias-Ausnahmen (GitHub und HA-Live abgeschlossen, 02.11.2026)
 
 - **Abschluss:** Die fünf beim Export vom 26.10.2026 geschützten Alias-/Dateinamen-Ausnahmen wurden gemäß `Bereich_Objekt[_Variante] - Typ - v1.0` einmalig umbenannt. GitHub- und HA-Live-Umsetzung wurden **getrennt ausdrücklich freigegeben**. Keine funktionale Versionserhöhung; die historischen Ausgangsnamen bleiben im Exportinventar dieses Dokuments und in der README-Ausnahmentabelle erhalten.
