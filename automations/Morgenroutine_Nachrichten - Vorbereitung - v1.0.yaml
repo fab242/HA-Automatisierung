@@ -1,6 +1,6 @@
 # Home Assistant automation export | 2026-10-26
 "id": "1791441985433"
-"alias": "Morgenroutine Nachrichten vorbereiten"
+"alias": "Morgenroutine_Nachrichten - Vorbereitung - v1.0"
 "description": "Bereitet die jeweils aktuelle Tagesschau lokal vor: um 04:50 vor dem Zeitfenster für den Dashboard-Button und bei jeder neuen Aufnahme zwischen 04:45 und 08:00. Der lokale Whisper-Dienst erkennt den Wetterteil; bei unklarer Erkennung wird keine ungeprüfte Aufnahme verwendet."
 "triggers":
   -

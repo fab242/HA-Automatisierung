@@ -1,16 +1,17 @@
 # Home Assistant automation export | 2026-10-26
-"id": "1709559521242"
-"alias": "Advanced Heating Control Wohnzimmer"
+"id": "1709559684103"
+"alias": "Bad_Heizung - Regelung - v1.0"
 "description": ""
 "use_blueprint":
   "path": "panhans/advanced_heating_control.yaml"
   "input":
     "input_trvs":
-      - "climate.tado_smart_radiator_thermostat_va3259635200"
-    "input_temperature_sensor": "sensor.wohnzimmer_klima_sensor_temperature"
+      - "climate.tado_smart_radiator_thermostat_va4165604864"
+    "input_windows":
+      - "binary_sensor.bad_fenster_sensor_contact"
     "input_schedulers":
-      - "schedule.heizung_wohnzimmer"
-    "input_mode_outside_temperature": "weather.forecast_erfurt"
+      - "schedule.heizung_bad"
+    "input_temperature_sensor": "sensor.bad_klima_sensor_temperature"
     "input_persons":
       - "person.fabian_herz"
     "input_proximity": "914f19f3514c7ee7531339379ade0045"

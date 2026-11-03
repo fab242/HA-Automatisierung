@@ -1,6 +1,6 @@
 # Home Assistant automation export | 2026-10-26
 "id": "1792962207736"
-"alias": "Wohnzimmer Diffusor – Licht immer aus"
+"alias": "Wohnzimmer_Diffusor_Licht - Abschaltung - v1.0"
 "description": "Hält die RGB-Beleuchtung des Meross-Diffusors ausgeschaltet und DND eingeschaltet. Reagiert auf Einschalten des RGB-Lichts, Ausschalten von DND und Home-Assistant-Neustarts."
 "triggers":
   -

@@ -1,6 +1,6 @@
 # Home Assistant automation export | 2026-10-26
 "id": "1781854198711"
-"alias": "Schlafzimmer Bettlicht"
+"alias": "Schlafzimmer_Bettlicht - Steuerung - v1.0"
 "description": "Beide Zigbee-Buttons und die Dashboard-Kachel steuern den gemeinsamen Bettlicht-Helfer. Seine Zustandsänderung sendet genau einen passenden IR-Befehl über Tuya Smart Life Local."
 "triggers":
   -

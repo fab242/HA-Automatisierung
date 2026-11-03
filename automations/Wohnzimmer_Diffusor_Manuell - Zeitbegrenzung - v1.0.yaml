@@ -1,6 +1,6 @@
 # Home Assistant automation export | 2026-10-26
 "id": "1792963203308"
-"alias": "Wohnzimmer Diffusor – Manueller Start maximal 60 Minuten"
+"alias": "Wohnzimmer_Diffusor_Manuell - Zeitbegrenzung - v1.0"
 "description": "Jeder manuelle Wechsel des Sprühbetriebs von aus auf on oder eco (Gerät oder Home-Flex-Skript) startet einen 60-Minuten-Timer. Bei Ablauf schaltet der Diffusor aus; bei vorherigem Ausschalten wird der Timer abgebrochen. Zeitgesteuerte Starts sind durch einen Automatikstart-Helfer ausgenommen."
 "triggers":
   -

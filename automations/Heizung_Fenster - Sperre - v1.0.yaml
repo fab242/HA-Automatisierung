@@ -1,6 +1,6 @@
 # Home Assistant automation export | 2026-10-26
 "id": "1791137949909"
-"alias": "Heizung – Fenstersperre"
+"alias": "Heizung_Fenster - Sperre - v1.0"
 "description": "Schaltet die Heizung des jeweiligen Zimmers bei offenem Fenster unmittelbar aus und beendet auch erneute Einschaltversuche über Dashboard, App oder Zeitplan. Überwacht Bad, Küche, Kinderzimmer und Schlafzimmer. Das Schließen des Fensters startet die Heizung nicht direkt; bestehende Heizpläne bleiben zuständig. Wohnzimmer hat keinen zugeordneten Fensterkontakt."
 "triggers":
   -

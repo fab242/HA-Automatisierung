@@ -1,6 +1,6 @@
 # Home Assistant automation export | 2026-10-26
 "id": "1788759504227"
-"alias": "Vertretungsplan 7b – Sensor nach Abruf aktualisieren"
+"alias": "Vertretungsplan_7b - Sensoraktualisierung - v1.0"
 "description": "Aktualisiert den REST-Sensor während der morgendlichen und abendlichen Abruffenster des Vertretungsplan-Containers."
 "triggers":
   -
