@@ -21,36 +21,48 @@ sequence:
       {% set last = as_timestamp(states(helper), none) %}
       {% set elapsed = as_timestamp(now()) - last if last is not none else -1 %}
       {{ has_value(helper) and elapsed >= 300 }}
-  # Zuerst persistente Sperre schreiben. Ein Fehler stoppt die Sequenz
-  # (kein continue_on_error), bevor ein Motorbefehl gesendet wird.
-  - action: input_datetime.set_datetime
-    target:
-      entity_id: input_datetime.tur_schloss_letzte_korrektur
-    data:
-      timestamp: "{{ now().timestamp() | int }}"
-  # Anwesenheit kann sich zwischen Prüfung und Motoraufruf ändern.
-  - condition: state
-    entity_id: binary_sensor.wohnungstur_halb_verschlossen
-    state: "on"
+  # Erst bei eindeutig ausgewähltem Motorzweig den Zeitstempel schreiben.
+  # Ein nicht mehr passender Sensorzustand oder unbekannte Anwesenheit
+  # führt damit weder zu einem Zeitstempel noch zu einem 5-Minuten-Delay.
+  # mode: single bleibt während Serviceaufruf und Delay exklusiv.
   - choose:
       - conditions:
+          - condition: state
+            entity_id: binary_sensor.wohnungstur_halb_verschlossen
+            state: "on"
           - condition: state
             entity_id: person.fabian_herz
             state: home
         sequence:
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.tur_schloss_letzte_korrektur
+            data:
+              timestamp: "{{ now().timestamp() | int }}"
           - action: lock.unlock
             target:
               entity_id: lock.wohnungstur
+          - delay:
+              minutes: 5
       - conditions:
+          - condition: state
+            entity_id: binary_sensor.wohnungstur_halb_verschlossen
+            state: "on"
           - condition: template
             value_template: >-
               {{ states('person.fabian_herz') not in ['home', 'unknown', 'unavailable'] }}
         sequence:
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.tur_schloss_letzte_korrektur
+            data:
+              timestamp: "{{ now().timestamp() | int }}"
           - action: lock.lock
             target:
               entity_id: lock.wohnungstur
-  # Während dieser Zeit ist mode: single weiter aktiv.
-  # Bei einem Servicefehler kann die Sequenz vorher abbrechen; der
-  # persistente Zeitstempel schützt dann für 300 Sekunden ab Versuchsbeginn.
-  - delay:
-      minutes: 5
+          - delay:
+              minutes: 5
+  # Kein default: wenn kein Motorzweig passt, sofortiger Skriptabbruch
+  # ohne Zeitstempel und ohne künstliche Sperrzeit.
+  # Servicefehler: Standard-HA-Abbruch ohne continue_on_error;
+  # Zeitstempel schützt weiter 300 Sekunden ab Versuchsbeginn.
