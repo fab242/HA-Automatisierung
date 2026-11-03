@@ -1,0 +1,68 @@
+# GitHub-Entwurf, kein automatisches HA-Deployment.
+# Als eigenständiges HA-Skript mit Entity-ID script.tur_schloss_korrektur
+# anlegen. Nicht als Eintrag in automations/ importieren.
+alias: Tür_Schloss - Korrektur - v2.0
+description: >-
+  Exklusive Schlosskorrektur. Sperrt erneute Starts während eines laufenden
+  Motoraufrufs und für mindestens 300 Sekunden ab Beginn des Motorversuchs.
+  Nach erfolgreicher Service-Rückkehr zusätzlich 300 Sekunden Sperre.
+mode: single
+max_exceeded: warning
+sequence:
+  - condition: state
+    entity_id: binary_sensor.wohnungstur_halb_verschlossen
+    state: "on"
+  - condition: template
+    value_template: >-
+      {{ states('person.fabian_herz') not in ['unknown', 'unavailable'] }}
+  - condition: template
+    value_template: >-
+      {% set helper = 'input_datetime.tur_schloss_letzte_korrektur' %}
+      {% set last = as_timestamp(states(helper), none) %}
+      {% set elapsed = as_timestamp(now()) - last if last is not none else -1 %}
+      {{ has_value(helper) and elapsed >= 300 }}
+  # Erst bei eindeutig ausgewähltem Motorzweig den Zeitstempel schreiben.
+  # Ein nicht mehr passender Sensorzustand oder unbekannte Anwesenheit
+  # führt damit weder zu einem Zeitstempel noch zu einem 5-Minuten-Delay.
+  # mode: single bleibt während Serviceaufruf und Delay exklusiv.
+  - choose:
+      - conditions:
+          - condition: state
+            entity_id: binary_sensor.wohnungstur_halb_verschlossen
+            state: "on"
+          - condition: state
+            entity_id: person.fabian_herz
+            state: home
+        sequence:
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.tur_schloss_letzte_korrektur
+            data:
+              timestamp: "{{ now().timestamp() | int }}"
+          - action: lock.unlock
+            target:
+              entity_id: lock.wohnungstur
+          - delay:
+              minutes: 5
+      - conditions:
+          - condition: state
+            entity_id: binary_sensor.wohnungstur_halb_verschlossen
+            state: "on"
+          - condition: template
+            value_template: >-
+              {{ states('person.fabian_herz') not in ['home', 'unknown', 'unavailable'] }}
+        sequence:
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.tur_schloss_letzte_korrektur
+            data:
+              timestamp: "{{ now().timestamp() | int }}"
+          - action: lock.lock
+            target:
+              entity_id: lock.wohnungstur
+          - delay:
+              minutes: 5
+  # Kein default: wenn kein Motorzweig passt, sofortiger Skriptabbruch
+  # ohne Zeitstempel und ohne künstliche Sperrzeit.
+  # Servicefehler: Standard-HA-Abbruch ohne continue_on_error;
+  # Zeitstempel schützt weiter 300 Sekunden ab Versuchsbeginn.

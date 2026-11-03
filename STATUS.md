@@ -1,5 +1,34 @@
 # STATUS – Home Assistant Automatisierungen
 
+## Tür_Schloss - Steuerung - v2.0: PR #9, entkoppelte Architektur (03.11.2026)
+
+- **Stand:** ausschließlich GitHub-PR; kein Merge, keine HA-Änderungen.
+  Die beiden bisherigen Tür-Automationen sind in HA weiter aktiv.
+- **Hauptautomation:** `automations/Tür_Schloss - Steuerung - v2.0.yaml`,
+  ID `tur_halb_verschlossen_bereinigen`, `mode: parallel`.
+  Rückkehrmodus wird direkt gesetzt; Schlosszweig verwendet den
+  nach HA-Dokumentation nicht wartenden Aufruf `script.turn_on`.
+- **Exklusives neues Skript:** `scripts/Tür_Schloss - Korrektur - v2.0.yaml`,
+  erwartete Entity-ID `script.tur_schloss_korrektur`, `mode: single`.
+  Kein zweiter Skriptlauf während eines hängenden Schlossaufrufs.
+- **Nachbesserung:** Zeitstempel und fünfminütiger Delay liegen\n  ausschließlich in den beiden Motorzweigen. Bei Sensorwechsel oder\n  unklarer Anwesenheit wird kein Zweig gewählt: weder Motorbefehl\n  noch neuer Zeitstempel noch unnötige fünfminütige Sperre.\n  Statische Regression: \`tests/test_tuer_schloss_v2.py\` (Python + PyYAML).\n- **Sperre:** persistenter `input_datetime.tur_schloss_letzte_korrektur`
+  mindestens 300 Sekunden ab Versuchsbeginn; nach erfolgreichem
+  Motor-Serviceaufruf zusätzliche fünfminütige Exklusivität. Kein
+  Motorbefehl bei fehlendem/ungültigem Helfer, unklarem Anwesenheits-
+  oder nicht mehr zutreffendem Sensorzustand.
+- **Nicht garantiert:** geräteweite Sperre gegenüber anderen Aufrufern;
+  exakte physische Motorfertigstellung, HA-Neustart während laufendem
+  Motorbefehl, Uhrzeitsprünge und Triggerzustellung bei Überlast.
+- **HA-Voraussetzungen:** Skript und Datum-Uhrzeit-Helfer existieren
+  noch nicht in HA. Externe Verbraucher der alten Rückkehrmodus-ID
+  prüfen; Backups, kontrollierte Migration und Rollback erforderlich.
+- **Prüfstatus:** HA-Skriptaufruf-Semantik anhand offizieller Dokumentation
+  geprüft; statische YAML-/Diff-Prüfung im GitHub-Branch. Keine reale
+  HA-Konfigurationsvalidierung oder Motor-/Fehlertests.
+- **Freigabegrenzen:** Kein Merge, keine HA-Live-Änderung, kein
+  Reload/Neustart und keine Änderungen anderer Repositories.
+  Siehe README für die ausführliche Fehler- und Migrationsmatrix.
+
 ## 20 weitere Aliasse – GitHub-PR-Vorbereitung (03.11.2026, HA unverändert)
 
 - **GitHub:** Branch `docs/automation-alias-migration-20-v1.0-20261103` bereitet ausschließlich die 20 Alias-/Dateinamenpaare unten vor. Die fünf historischen Ausnahmen sind bereits abgeschlossen, daher weiterhin 25 YAML-Automationen insgesamt. `v1.0` bleibt bei reiner Namensänderung bestehen.
