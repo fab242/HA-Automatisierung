@@ -29,6 +29,37 @@
   Reload/Neustart und keine Änderungen anderer Repositories.
   Siehe README für die ausführliche Fehler- und Migrationsmatrix.
 
+## 20 weitere Aliasse – GitHub-PR-Vorbereitung (03.11.2026, HA unverändert)
+
+- **GitHub:** Branch `docs/automation-alias-migration-20-v1.0-20261103` bereitet ausschließlich die 20 Alias-/Dateinamenpaare unten vor. Die fünf historischen Ausnahmen sind bereits abgeschlossen, daher weiterhin 25 YAML-Automationen insgesamt. `v1.0` bleibt bei reiner Namensänderung bestehen.
+- **Live-Prüfung:** Vor dem Branch-Abgleich hatten die 20 HA-Automationen **16 aktiv / 4 deaktiviert**. Ihre stabilen `id`-Werte und HA-Entity-IDs wurden abgeglichen. Diese GitHub-Arbeit ändert weder HA-Konfigurationen noch Zustände.
+- **Blueprints:** `AHC` = `panhans/advanced_heating_control.yaml` (5); `Battery` = `sbyx/low-battery-level-detection-notification-for-all-battery-sensors.yaml` (1). Pfade und Inputs unverändert.
+- **Grenzen:** Nur YAML-`alias` und identische YAML-Dateinamen werden geändert. IDs, Trigger, Bedingungen, Aktionen, Modi, Referenzen, Secrets und Blueprint-Inputs erhalten. Vor HA-Live-Änderungen sind eine gesonderte ausdrückliche Freigabe, frische Einzelbackups, Abhängigkeitsprüfung und Live-Nachprüfung erforderlich. Kein GitHub-Merge, HA-Import, Reload/Neustart, Aktivieren/Deaktivieren oder Gerätedienstaufruf in diesem Auftrag.
+- **Parallelität:** PR #9 ändert Tür-/Schloss-YAML-Dateien sowie `README.md` und `STATUS.md`. Es werden keine Tür-Dateien bearbeitet; Dokumentationskonflikte vor einem späteren Merge separat prüfen.
+
+| Alter Live-Alias | Vorgesehener GitHub-Alias | Konfigurations-`id` | HA-Entity-ID (unverändert) | Zustand vor PR | Blueprint |
+| --- | --- | --- | --- | --- | --- |
+| `Advanced Heating Control Bad` | `Bad_Heizung - Regelung - v1.0` | `1709559684103` | `automation.advanced_heating_control_wohn_essecke` | Aus | AHC |
+| `Advanced Heating Control Kinderzimmer` | `Kinderzimmer_Heizung - Regelung - v1.0` | `1774602715251` | `automation.advanced_heating_control_kinderzimmer` | Aus | AHC |
+| `Advanced Heating Control Küche` | `Küche_Heizung - Regelung - v1.0` | `1774602460979` | `automation.advanced_heating_control_kuche` | Aus | AHC |
+| `Advanced Heating Control Schlafzimmer` | `Schlafzimmer_Heizung - Regelung - v1.0` | `1709559417153` | `automation.advanced_heating_control_bosse2` | Aus | AHC |
+| `Advanced Heating Control Wohnzimmer` | `Wohnzimmer_Heizung - Regelung - v1.0` | `1709559521242` | `automation.neue_automatisierung_kinderzimmer` | An | AHC |
+| `Bad Licht` | `Bad_Licht - Steuerung - v1.0` | `1779173002432` | `automation.bad_licht` | An | — |
+| `Batterie unter 15%` | `Batterien_Unter15Prozent - Benachrichtigung - v1.0` | `1699862250115` | `automation.low_battery_level_detection_notification_for_all_battery_sensors` | An | Battery |
+| `Heizung – Fenstersperre` | `Heizung_Fenster - Sperre - v1.0` | `1791137949909` | `automation.heizung_fenstersperre` | An | — |
+| `Heizzeit – Kalender abgleichen` | `Heizzeit_Kalender - Abgleich - v1.0` | `1711096118619` | `automation.heizzeit_an` | An | — |
+| `Küche LED Unterschrank Spüle` | `Küche_Unterschranklicht - Steuerung - v1.0` | `1774346287745` | `automation.kuche_led_unterschrank_spule` | An | — |
+| `Morgenroutine Nachrichten vorbereiten` | `Morgenroutine_Nachrichten - Vorbereitung - v1.0` | `1791441985433` | `automation.morgenroutine_nachrichten_vorbereiten` | An | — |
+| `Morgenroutine bei Abwesenheit stoppen` | `Morgenroutine_Abwesenheit - Stopp - v1.0` | `1791445616054` | `automation.morgenroutine_bei_abwesenheit_stoppen` | An | — |
+| `Schlafzimmer Bettlicht` | `Schlafzimmer_Bettlicht - Steuerung - v1.0` | `1781854198711` | `automation.schlafzimmer_bettlicht_an` | An | — |
+| `Vertretungsplan 7b – Sensor nach Abruf aktualisieren` | `Vertretungsplan_7b - Sensoraktualisierung - v1.0` | `1788759504227` | `automation.vertretungsplan_7b_sensor_nach_abruf_aktualisieren` | An | — |
+| `Wand Licht Sonnenuntergang` | `Wohnzimmer_Wandlicht_Sonnenuntergang - Steuerung - v1.0` | `1775222859163` | `automation.wand_licht_sonnenuntergang` | An | — |
+| `Wohnzimmer Diffusor – 19–21 Uhr bei Anwesenheit` | `Wohnzimmer_Diffusor_Zeitfenster - Steuerung - v1.0` | `1792962182389` | `automation.wohnzimmer_diffusor_19_21_uhr_bei_anwesenheit` | An | — |
+| `Wohnzimmer Diffusor – Licht immer aus` | `Wohnzimmer_Diffusor_Licht - Abschaltung - v1.0` | `1792962207736` | `automation.wohnzimmer_diffusor_licht_immer_aus` | An | — |
+| `Wohnzimmer Diffusor – Manueller Start maximal 60 Minuten` | `Wohnzimmer_Diffusor_Manuell - Zeitbegrenzung - v1.0` | `1792963203308` | `automation.wohnzimmer_diffusor_manueller_start_maximal_60_minuten` | An | — |
+| `Wohnzimmer Lichtschalter Bilder` | `Wohnzimmer_Bilderschalter - Steuerung - v1.0` | `1785686659390` | `automation.wohnzimmer_lichtschalter_bilder` | An | — |
+| `Wohnzimmer Wand Licht` | `Wohnzimmer_Wandlicht_Schalter - Steuerung - v1.0` | `1780302639025` | `automation.wohnzimmer_wand_licht` | An | — |
+
 ## Namensmigration – fünf historische Alias-Ausnahmen (GitHub und HA-Live abgeschlossen, 02.11.2026)
 
 - **Abschluss:** Die fünf beim Export vom 26.10.2026 geschützten Alias-/Dateinamen-Ausnahmen wurden gemäß `Bereich_Objekt[_Variante] - Typ - v1.0` einmalig umbenannt. GitHub- und HA-Live-Umsetzung wurden **getrennt ausdrücklich freigegeben**. Keine funktionale Versionserhöhung; die historischen Ausgangsnamen bleiben im Exportinventar dieses Dokuments und in der README-Ausnahmentabelle erhalten.

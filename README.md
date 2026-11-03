@@ -129,6 +129,35 @@ Die obige Tabelle bleibt als **historische Exportdokumentation** erhalten. Auf d
 
 Die bestehenden `id`-Werte, Trigger, Bedingungen, Aktionen, Modi, Blueprint-Inputs, Referenzen und Secrets bleiben erhalten. Die Entity-IDs der laufenden HA-Automatisierungen sind **nicht** Bestandteil dieser GitHub-Umbenennung; Änderungen daran dürfen nicht stillschweigend erfolgen. Nach der PR-Erstellung sind die Dateien ausschließlich im Arbeitsbranch geändert, **nicht automatisch in `main` oder in Home Assistant**. Merge und jede tatsächliche HA-Live-Umbenennung erfordern jeweils eine eigene ausdrückliche Freigabe. Für die beiden Termin-Automatisierungen ist der deaktivierte HA-Zustand zu bewahren; für die Tür-Automatisierungen sind vor einer HA-Live-Umstellung die Sicherheitsfolgen erneut zu prüfen.
 
+## Weitere 20 Namensmigrationen – GitHub-Vorbereitung (03.11.2026)
+
+Nach der zentralen Regeländerung (PR #12, Merge 03.11.2026) und ausdrücklicher Fach-GitHub-Freigabe werden ausschließlich die 20 übrigen Bestandsautomationen auf Branch `docs/automation-alias-migration-20-v1.0-20261103` umbenannt. Jeder YAML-Dateistamm entspricht dem neuen Alias; in der YAML ändert sich nur das Feld `alias`. Fünf zuvor bereits migrierte Ausnahmen bleiben unberührt; die historischen Tabellen oben bleiben erhalten.
+
+| Bisheriger Alias (HA-Live) | Geplanter GitHub-Alias | Neuer YAML-Pfad |
+| --- | --- | --- |
+| `Advanced Heating Control Bad` | `Bad_Heizung - Regelung - v1.0` | `automations/Bad_Heizung - Regelung - v1.0.yaml` |
+| `Advanced Heating Control Kinderzimmer` | `Kinderzimmer_Heizung - Regelung - v1.0` | `automations/Kinderzimmer_Heizung - Regelung - v1.0.yaml` |
+| `Advanced Heating Control Küche` | `Küche_Heizung - Regelung - v1.0` | `automations/Küche_Heizung - Regelung - v1.0.yaml` |
+| `Advanced Heating Control Schlafzimmer` | `Schlafzimmer_Heizung - Regelung - v1.0` | `automations/Schlafzimmer_Heizung - Regelung - v1.0.yaml` |
+| `Advanced Heating Control Wohnzimmer` | `Wohnzimmer_Heizung - Regelung - v1.0` | `automations/Wohnzimmer_Heizung - Regelung - v1.0.yaml` |
+| `Bad Licht` | `Bad_Licht - Steuerung - v1.0` | `automations/Bad_Licht - Steuerung - v1.0.yaml` |
+| `Batterie unter 15%` | `Batterien_Unter15Prozent - Benachrichtigung - v1.0` | `automations/Batterien_Unter15Prozent - Benachrichtigung - v1.0.yaml` |
+| `Heizung – Fenstersperre` | `Heizung_Fenster - Sperre - v1.0` | `automations/Heizung_Fenster - Sperre - v1.0.yaml` |
+| `Heizzeit – Kalender abgleichen` | `Heizzeit_Kalender - Abgleich - v1.0` | `automations/Heizzeit_Kalender - Abgleich - v1.0.yaml` |
+| `Küche LED Unterschrank Spüle` | `Küche_Unterschranklicht - Steuerung - v1.0` | `automations/Küche_Unterschranklicht - Steuerung - v1.0.yaml` |
+| `Morgenroutine Nachrichten vorbereiten` | `Morgenroutine_Nachrichten - Vorbereitung - v1.0` | `automations/Morgenroutine_Nachrichten - Vorbereitung - v1.0.yaml` |
+| `Morgenroutine bei Abwesenheit stoppen` | `Morgenroutine_Abwesenheit - Stopp - v1.0` | `automations/Morgenroutine_Abwesenheit - Stopp - v1.0.yaml` |
+| `Schlafzimmer Bettlicht` | `Schlafzimmer_Bettlicht - Steuerung - v1.0` | `automations/Schlafzimmer_Bettlicht - Steuerung - v1.0.yaml` |
+| `Vertretungsplan 7b – Sensor nach Abruf aktualisieren` | `Vertretungsplan_7b - Sensoraktualisierung - v1.0` | `automations/Vertretungsplan_7b - Sensoraktualisierung - v1.0.yaml` |
+| `Wand Licht Sonnenuntergang` | `Wohnzimmer_Wandlicht_Sonnenuntergang - Steuerung - v1.0` | `automations/Wohnzimmer_Wandlicht_Sonnenuntergang - Steuerung - v1.0.yaml` |
+| `Wohnzimmer Diffusor – 19–21 Uhr bei Anwesenheit` | `Wohnzimmer_Diffusor_Zeitfenster - Steuerung - v1.0` | `automations/Wohnzimmer_Diffusor_Zeitfenster - Steuerung - v1.0.yaml` |
+| `Wohnzimmer Diffusor – Licht immer aus` | `Wohnzimmer_Diffusor_Licht - Abschaltung - v1.0` | `automations/Wohnzimmer_Diffusor_Licht - Abschaltung - v1.0.yaml` |
+| `Wohnzimmer Diffusor – Manueller Start maximal 60 Minuten` | `Wohnzimmer_Diffusor_Manuell - Zeitbegrenzung - v1.0` | `automations/Wohnzimmer_Diffusor_Manuell - Zeitbegrenzung - v1.0.yaml` |
+| `Wohnzimmer Lichtschalter Bilder` | `Wohnzimmer_Bilderschalter - Steuerung - v1.0` | `automations/Wohnzimmer_Bilderschalter - Steuerung - v1.0.yaml` |
+| `Wohnzimmer Wand Licht` | `Wohnzimmer_Wandlicht_Schalter - Steuerung - v1.0` | `automations/Wohnzimmer_Wandlicht_Schalter - Steuerung - v1.0.yaml` |
+
+Der Bestand bleibt **25 YAML-Dateien**. HA-Konfigurations-IDs, HA-Entity-IDs, Trigger, Bedingungen, Aktionen, Modi, Blueprints/Inputs, Referenzen und Secrets bleiben unverändert. Dies ist **nur GitHub-PR-Vorbereitung**; kein Merge, keine HA-Live-Umbenennung, kein Reload und keine Aktivierungsänderung. Hierfür sind gesonderte ausdrückliche Freigaben erforderlich. PR #9 zur Tür-/Schlosslogik bleibt unabhängig; dortige Tür-YAML-Dateien sind nicht betroffen. Für die stabile Zuordnung und die vor der Migration beobachteten Zustände siehe [STATUS.md](STATUS.md).
+
 ## Blueprint-Abhängigkeiten
 
 Sechs Automatisierungen verwenden bestehende Blueprints und speichern nur deren Referenz und Inputs. **Die Blueprint-Quelldateien sind nicht Teil dieses Exports:**

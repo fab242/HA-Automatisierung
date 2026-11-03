@@ -1,6 +1,6 @@
 # Home Assistant automation export | 2026-10-26
 "id": "1791445616054"
-"alias": "Morgenroutine bei Abwesenheit stoppen"
+"alias": "Morgenroutine_Abwesenheit - Stopp - v1.0"
 "description": "Stoppt die laufende Morgenroutine samt Spotify-Flex-Durchsage, sobald Fabian die Zuhause-Zone verlässt."
 "triggers":
   -
