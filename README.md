@@ -1,5 +1,45 @@
 # HA-Automatisierung
 
+## Geplante Tür-Zusammenlegung v2.0 (PR-Entwurf, 03.11.2026)
+
+Die beiden bisherigen Automationen `Tür_Schloss - Korrektur - v1.0` und
+`Tür_Rückkehrmodus - Steuerung - v1.0` werden **nur im GitHub-Arbeitsbranch**
+durch `automations/Tür_Schloss - Steuerung - v2.0.yaml` ersetzt.
+**In Home Assistant bleiben die beiden bisherigen Automationen unverändert aktiv.**
+Ein GitHub-Merge ist kein HA-Deployment.
+
+- Übernommene ID: `tur_halb_verschlossen_bereinigen`; die bisherige
+  HA-Entity-ID `automation.tur_halb_verschlossen_bereinigen` darf bei der
+  späteren Umstellung nicht ungeprüft verändert werden.
+- Die zweite ID `tur_ruckkehrmodus_beim_verlassen` entfällt erst nach
+  separater HA-Migrationsfreigabe und Verbraucherprüfung.
+- Zwei Trigger-IDs verzweigen auf Rückkehrmodus bzw. Schlosskorrektur.
+  `mode: queued` serialisiert die Abläufe; es gibt **keinen** fünfminütigen
+  `delay`, der den Rückkehrmodus blockiert.
+- **Zusätzliche HA-Voraussetzung:** ein persistenter Datum-und-Uhrzeit-Helfer
+  `input_datetime.tur_schloss_letzte_korrektur`. Vor Aktivierung in HA
+  gesondert freigegeben anlegen und auf einen Zeitpunkt **mindestens fünf
+  Minuten in der Vergangenheit** initialisieren. Ohne gültigen Helferwert
+  führt der neue Schlosszweig bewusst keinen Motorbefehl aus.
+- Der Zeitstempel wird **vor** dem Motorbefehl geschrieben; dies vermeidet
+  sofortige Wiederholungen auch bei fehlgeschlagenen Schlossbefehlen.
+  Im Gegensatz zur bisherigen Automation beginnt die Sperrzeit unmittelbar
+  vor dem Motorbefehl statt nach dessen Abschluss. Eine dauerhafte
+  Schlossfehlerbehandlung ist damit nicht implementiert.
+- Der Rückkehrmodus bleibt `input_boolean.tur_ruckkehrmodus`; das
+  HomeKit-Template und `script.tur_steuern_home` werden nicht geändert.
+- `max: 25` begrenzt die Warteschlange; bei Überlauf erfolgt eine Warnung.
+  Hohe Ereignisraten können den Rückkehrmodus trotzdem verzögern.
+- Vor HA-Umstellung: vollständige Sicherung, Entity-ID-Verbraucher
+  (auch Node-RED/HomeKit) prüfen, beide Zweige und Gleichzeitigkeit testen,
+  neuen Helfer prüfen, alten Automationen erst kontrolliert deaktivieren,
+  dann neue aktivieren. Für jede HA-Live-Aktion ist eine **eigene ausdrückliche
+  Freigabe** erforderlich. Kein automatischer Import oder Reload.
+- Rollback: neue Automation in HA deaktivieren, alte Konfigurationen und
+  Aktivierungszustände aus Sicherung wiederherstellen; Helfer nicht
+  ungeprüft löschen.
+
+
 Einmaliger, lesender Export der **26 Home-Assistant-Automatisierungen** vom **26.10.2026** in GitHub (21 aktiv, 5 deaktiviert). Jede Automation liegt als eigenes YAML-Mapping in `automations/`.
 
 - **Quelle/führendes System:** die laufende Home-Assistant-Instanz und deren UI.
