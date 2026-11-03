@@ -40,6 +40,61 @@ Ein GitHub-Merge ist kein HA-Deployment.
   ungeprüft löschen.
 
 
+### Sicherheitsprüfung und HA-Migrationsvoraussetzungen (PR #9, Nachbesserung)
+
+**Abweichung zur bisherigen v1.0:** Die alte `mode: single`-Automation
+wartet nach dem Schloss-Serviceaufruf fünf Minuten; v2.0 setzt den
+Zeitstempel **vor** dem Serviceaufruf und sperrt 300 Sekunden ab diesem
+Zeitpunkt. Ein langer oder hängender Serviceaufruf kann die
+Rückkehrmodus-Aktion wegen `mode: queued` verzögern; die neue Logik ist
+deshalb **nicht unter allen Fehlerbedingungen zeitlich unabhängig**.
+Es gibt keinen vollständigen Schutz gegen anderweitig (Skript, HomeKit,
+manuell) ausgelöste Schlossbefehle.
+
+**Fail-safe-Regeln:** Nur bei weiterhin `on` stehendem
+`binary_sensor.wohnungstur_halb_verschlossen` wird korrigiert.
+Bei `unknown`/`unavailable` der Anwesenheit wird weder verriegelt noch
+entriegelt. Andere valide Nicht-`home`-Zustände führen wie bisher zum
+Verriegeln. Bei fehlendem/ungültigem oder in der Zukunft liegendem
+Zeitstempel wird kein Motorbefehl ausgeführt. Bei Fehler des
+`input_datetime.set_datetime` darf der nachfolgende Schlossbefehl
+nicht ausgeführt werden; die Standard-HA-Fehlerbehandlung ist dafür
+Voraussetzung. Fehler des Motorbefehls führen nicht zu einer
+sofortigen Wiederholung, weil die Sperre vorher geschrieben wurde.
+Nach Neustart ist der Zeitstempel persistent, ein laufender
+`for: 30 seconds`-Trigger jedoch nicht über den Neustart hinweg
+garantiert. Eine Warteschlange von maximal 25 Läufen kann überlaufen.
+
+**HA-Umstellung – erst nach gesonderter ausdrücklicher Freigabe:**
+1. HA-Konfiguration beider Alt-Automationen und Aktivierungszustände
+   sichern; Sicherung lesend verifizieren. Externe Referenzen auf die
+   entfallende ID `automation.tur_ruckkehrmodus_beim_verlassen`
+   (insbesondere Node-RED/HomeKit) prüfen.
+2. Datum-und-Uhrzeit-Helfer `input_datetime.tur_schloss_letzte_korrektur`
+   gesondert freigegeben anlegen, initialisieren und gültigen Zustand
+   nachweisen; keine zeitliche Zukunft, mindestens 300 Sekunden zurück.
+3. Neue Automation mit gleicher Schloss-ID ohne doppelte ID vorbereiten,
+   HA-Konfigurationsprüfung durchführen und beide Alt-Automationen
+   kontrolliert deaktivieren. Neue Automation erst danach aktivieren.
+   `automation.tur_halb_verschlossen_bereinigen` als bestehende
+   Entity-ID prüfen; die zweite Entity-ID fällt erst nach Verbraucherprüfung weg.
+4. Nur mit eigener HA-Testfreigabe: Rückkehrmodus bei Verlassen, Sensor
+   30 Sekunden `on`, Anwesenheit zuhause/abwesend/unknown, erneutes
+   Ereignis vor/nach 300 Sekunden, Fehler des Helfers, Neustart,
+   gleichzeitige Ereignisse, Warteschlangen-Überlauf und realen
+   Motorlauf kontrolliert prüfen. Keine künstlichen Schlossbefehle ohne
+   Freigabe.
+5. Bei Fehler: neue Automation deaktivieren, gesicherte alte
+   Konfigurationen und Aktivierungszustände wiederherstellen und
+   erst nach Prüfung reaktivieren. Helfer zunächst erhalten.
+   HA-Reload, Neustart und Löschung benötigen eigene Freigabe.
+
+**Prüfgrenzen:** GitHub-Diff und YAML-Struktur können lesend geprüft
+werden. Eine reale HA-Konfigurationsprüfung mit der neuen Automation
+und Motor-/Parallelitäts-/Neustarttests sind noch **nicht durchgeführt**.
+Vor einem Merge sind diese Restrisiken zu bewerten; GitHub-Merge
+installiert die Automation nicht in HA.
+
 Einmaliger, lesender Export der **26 Home-Assistant-Automatisierungen** vom **26.10.2026** in GitHub (21 aktiv, 5 deaktiviert). Jede Automation liegt als eigenes YAML-Mapping in `automations/`.
 
 - **Quelle/führendes System:** die laufende Home-Assistant-Instanz und deren UI.
