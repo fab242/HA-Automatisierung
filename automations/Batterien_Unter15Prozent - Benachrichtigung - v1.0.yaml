@@ -1,6 +1,6 @@
 # Home Assistant automation export | 2026-10-26
 "id": "1699862250115"
-"alias": "Batterie unter 15%"
+"alias": "Batterien_Unter15Prozent - Benachrichtigung - v1.0"
 "description": ""
 "use_blueprint":
   "path": "sbyx/low-battery-level-detection-notification-for-all-battery-sensors.yaml"

@@ -1,6 +1,6 @@
 # Home Assistant automation export | 2026-10-26
 "id": "1709559417153"
-"alias": "Advanced Heating Control Schlafzimmer"
+"alias": "Schlafzimmer_Heizung - Regelung - v1.0"
 "description": ""
 "use_blueprint":
   "path": "panhans/advanced_heating_control.yaml"

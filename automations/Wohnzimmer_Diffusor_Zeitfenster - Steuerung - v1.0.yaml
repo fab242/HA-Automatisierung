@@ -1,6 +1,6 @@
 # Home Assistant automation export | 2026-10-26
 "id": "1792962182389"
-"alias": "Wohnzimmer Diffusor – 19–21 Uhr bei Anwesenheit"
+"alias": "Wohnzimmer_Diffusor_Zeitfenster - Steuerung - v1.0"
 "description": "Täglicher Automatikbetrieb 19–21 Uhr bei Anwesenheit; verlässt man Zuhause oder verriegelt das Tedee-Schloss, wird abgeschaltet. Automatische Starts sind von der manuellen 60-Minuten-Zeitbegrenzung ausgenommen. Das Schloss erkennt nur Verriegeln, nicht das bloße Schließen der Tür. Eine bereits laufende manuelle 60-Minuten-Frist bleibt auch beim automatischen 19-Uhr-Start bestehen und hat Vorrang."
 "triggers":
   -
