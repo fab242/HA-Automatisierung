@@ -1,99 +1,98 @@
 # HA-Automatisierung
 
-## Geplante Tür-Zusammenlegung v2.0 (PR-Entwurf, 03.11.2026)
+## Geplante Tür-Zusammenlegung v2.0 – PR #9 (03.11.2026)
 
-Die beiden bisherigen Automationen `Tür_Schloss - Korrektur - v1.0` und
-`Tür_Rückkehrmodus - Steuerung - v1.0` werden **nur im GitHub-Arbeitsbranch**
-durch `automations/Tür_Schloss - Steuerung - v2.0.yaml` ersetzt.
-**In Home Assistant bleiben die beiden bisherigen Automationen unverändert aktiv.**
-Ein GitHub-Merge ist kein HA-Deployment.
+**Nur GitHub-Entwurf.** Die zwei bisherigen HA-Automationen bleiben
+unverändert aktiv. Kein Merge und kein HA-Deployment erfolgt durch diesen PR.
 
-- Übernommene ID: `tur_halb_verschlossen_bereinigen`; die bisherige
-  HA-Entity-ID `automation.tur_halb_verschlossen_bereinigen` darf bei der
-  späteren Umstellung nicht ungeprüft verändert werden.
-- Die zweite ID `tur_ruckkehrmodus_beim_verlassen` entfällt erst nach
-  separater HA-Migrationsfreigabe und Verbraucherprüfung.
-- Zwei Trigger-IDs verzweigen auf Rückkehrmodus bzw. Schlosskorrektur.
-  `mode: queued` serialisiert die Abläufe; es gibt **keinen** fünfminütigen
-  `delay`, der den Rückkehrmodus blockiert.
-- **Zusätzliche HA-Voraussetzung:** ein persistenter Datum-und-Uhrzeit-Helfer
-  `input_datetime.tur_schloss_letzte_korrektur`. Vor Aktivierung in HA
-  gesondert freigegeben anlegen und auf einen Zeitpunkt **mindestens fünf
-  Minuten in der Vergangenheit** initialisieren. Ohne gültigen Helferwert
-  führt der neue Schlosszweig bewusst keinen Motorbefehl aus.
-- Der Zeitstempel wird **vor** dem Motorbefehl geschrieben; dies vermeidet
-  sofortige Wiederholungen auch bei fehlgeschlagenen Schlossbefehlen.
-  Im Gegensatz zur bisherigen Automation beginnt die Sperrzeit unmittelbar
-  vor dem Motorbefehl statt nach dessen Abschluss. Eine dauerhafte
-  Schlossfehlerbehandlung ist damit nicht implementiert.
-- Der Rückkehrmodus bleibt `input_boolean.tur_ruckkehrmodus`; das
-  HomeKit-Template und `script.tur_steuern_home` werden nicht geändert.
-- `max: 25` begrenzt die Warteschlange; bei Überlauf erfolgt eine Warnung.
-  Hohe Ereignisraten können den Rückkehrmodus trotzdem verzögern.
-- Vor HA-Umstellung: vollständige Sicherung, Entity-ID-Verbraucher
-  (auch Node-RED/HomeKit) prüfen, beide Zweige und Gleichzeitigkeit testen,
-  neuen Helfer prüfen, alten Automationen erst kontrolliert deaktivieren,
-  dann neue aktivieren. Für jede HA-Live-Aktion ist eine **eigene ausdrückliche
-  Freigabe** erforderlich. Kein automatischer Import oder Reload.
-- Rollback: neue Automation in HA deaktivieren, alte Konfigurationen und
-  Aktivierungszustände aus Sicherung wiederherstellen; Helfer nicht
-  ungeprüft löschen.
+### Architektur und Identität
 
+- `automations/Tür_Schloss - Steuerung - v2.0.yaml`: Hauptautomation,
+  ID `tur_halb_verschlossen_bereinigen`, vorgesehene HA-Entity-ID
+  `automation.tur_halb_verschlossen_bereinigen`. Zwei bisherige Trigger:
+  30 Sekunden `binary_sensor.wohnungstur_halb_verschlossen` von off nach
+  on sowie `person.fabian_herz` verlässt `zone.home`.
+- `scripts/Tür_Schloss - Korrektur - v2.0.yaml`: **neues eigenständiges
+  Skript**, gewünschte Entity-ID `script.tur_schloss_korrektur`.
+  Es gehört nicht in `automations/`; Skript-Import und Entity-ID müssen
+  separat in HA geprüft und freigegeben werden.
+- Hauptautomation `mode: parallel`: Rückkehrmodus wird direkt über
+  `input_boolean.turn_on` auf `input_boolean.tur_ruckkehrmodus`
+  gesetzt. Der Schlosszweig startet `script.turn_on` **ohne auf das
+  Skriptende zu warten**. Ein direkter Aufruf `script.tur_schloss_korrektur`
+  wäre synchron und ist hier unzulässig.
+- Exklusives Skript `mode: single`: Nur ein Schlosskorrekturlauf
+  gleichzeitig; weitere Starts während des Motoraufrufs oder der
+  anschließenden 5-Minuten-Wartezeit werden verworfen.
+- Persistente 300-Sekunden-Sperre durch
+  `input_datetime.tur_schloss_letzte_korrektur` (Datum und Uhrzeit).
+  Fehlender, ungültiger oder zukünftiger Wert verhindert den Motorbefehl.
+  Zeitstempel wird vor dem Motorversuch geschrieben. Nach erfolgreichem
+  Serviceaufruf hält das Skript den exklusiven Lauf weitere fünf Minuten.
+  Bei Motor-Servicefehler kann der Lauf vor dieser Wartezeit abbrechen;
+  der Zeitstempel sperrt trotzdem 300 Sekunden ab Versuchsbeginn.
+- Der Sensor wird vor und nach dem Setzen des Zeitstempels geprüft;
+  `unknown`/`unavailable` der Person verhindert jede Schlossaktion.
+  Bei `home` wird entriegelt, bei anderem validen Zustand verriegelt.
+- `mode: parallel` der Hauptautomation hat `max: 25`. Bei mehr als
+  25 gleichzeitigen Starts sind verworfene Trigger möglich; absolute
+  Zustellgarantie bei Überlast oder HA-Ausfall besteht nicht.
 
-### Sicherheitsprüfung und HA-Migrationsvoraussetzungen (PR #9, Nachbesserung)
+### Fehlerfälle und Sicherheitsgrenzen
 
-**Abweichung zur bisherigen v1.0:** Die alte `mode: single`-Automation
-wartet nach dem Schloss-Serviceaufruf fünf Minuten; v2.0 setzt den
-Zeitstempel **vor** dem Serviceaufruf und sperrt 300 Sekunden ab diesem
-Zeitpunkt. Ein langer oder hängender Serviceaufruf kann die
-Rückkehrmodus-Aktion wegen `mode: queued` verzögern; die neue Logik ist
-deshalb **nicht unter allen Fehlerbedingungen zeitlich unabhängig**.
-Es gibt keinen vollständigen Schutz gegen anderweitig (Skript, HomeKit,
-manuell) ausgelöste Schlossbefehle.
+| Fall | Geplantes Verhalten |
+| --- | --- |
+| Schloss-Serviceaufruf hängt | Exklusives Skript bleibt belegt; Rückkehrmodus wird nicht durch den Schlosslauf blockiert |
+| Zweites Schlossereignis während laufendem Skript | Durch `mode: single` verworfen; kein zweiter Motorbefehl aus diesem Skript |
+| Motor-Servicefehler | Skript kann abbrechen; Zeitstempel sperrt mindestens 300 Sekunden ab dem Versuchsbeginn |
+| Helfer fehlt, ist ungültig oder liegt in der Zukunft | Kein Schlossbefehl (fail closed) |
+| Zeitstempel-Schreibfehler | Standard-HA-Abbruch; kein Schlossbefehl, solange `continue_on_error` nicht aktiviert wird |
+| Sensor nicht mehr halb verschlossen | Kein Schlossbefehl |
+| Anwesenheit unbekannt/nicht verfügbar | Kein Schlossbefehl |
+| HA-Neustart während Skript oder Motorbefehl | Laufzeit-Exklusivität geht verloren; persistenter Zeitstempel bleibt, aber physischer Motorzustand muss vor Wiederanlauf verifiziert werden |
+| Uhrzeit springt vorwärts | Zeitbasierte Sperre kann verkürzt werden; Zeitquelle und Neustartverhalten prüfen |
+| Andere Skripte, HomeKit, Node-RED oder manuelle Bedienung | Nicht von dieser Skriptsperre erfasst; keine globale Motorsperre |
 
-**Fail-safe-Regeln:** Nur bei weiterhin `on` stehendem
-`binary_sensor.wohnungstur_halb_verschlossen` wird korrigiert.
-Bei `unknown`/`unavailable` der Anwesenheit wird weder verriegelt noch
-entriegelt. Andere valide Nicht-`home`-Zustände führen wie bisher zum
-Verriegeln. Bei fehlendem/ungültigem oder in der Zukunft liegendem
-Zeitstempel wird kein Motorbefehl ausgeführt. Bei Fehler des
-`input_datetime.set_datetime` darf der nachfolgende Schlossbefehl
-nicht ausgeführt werden; die Standard-HA-Fehlerbehandlung ist dafür
-Voraussetzung. Fehler des Motorbefehls führen nicht zu einer
-sofortigen Wiederholung, weil die Sperre vorher geschrieben wurde.
-Nach Neustart ist der Zeitstempel persistent, ein laufender
-`for: 30 seconds`-Trigger jedoch nicht über den Neustart hinweg
-garantiert. Eine Warteschlange von maximal 25 Läufen kann überlaufen.
+**Wichtig:** Die Sperre schützt nur die automatischen Schlosskorrekturen
+dieses Skripts. Sie garantiert keine geräteweite Verriegelung und kann
+bei HA-Neustart, Zeitkorrektur oder externen Motorbefehlen keine
+Ende-zu-Ende-Sicherheit beweisen. Keine automatische Wiederholung bei
+unbekanntem Motorergebnis implementieren.
 
-**HA-Umstellung – erst nach gesonderter ausdrücklicher Freigabe:**
-1. HA-Konfiguration beider Alt-Automationen und Aktivierungszustände
-   sichern; Sicherung lesend verifizieren. Externe Referenzen auf die
-   entfallende ID `automation.tur_ruckkehrmodus_beim_verlassen`
-   (insbesondere Node-RED/HomeKit) prüfen.
-2. Datum-und-Uhrzeit-Helfer `input_datetime.tur_schloss_letzte_korrektur`
-   gesondert freigegeben anlegen, initialisieren und gültigen Zustand
-   nachweisen; keine zeitliche Zukunft, mindestens 300 Sekunden zurück.
-3. Neue Automation mit gleicher Schloss-ID ohne doppelte ID vorbereiten,
-   HA-Konfigurationsprüfung durchführen und beide Alt-Automationen
-   kontrolliert deaktivieren. Neue Automation erst danach aktivieren.
-   `automation.tur_halb_verschlossen_bereinigen` als bestehende
-   Entity-ID prüfen; die zweite Entity-ID fällt erst nach Verbraucherprüfung weg.
-4. Nur mit eigener HA-Testfreigabe: Rückkehrmodus bei Verlassen, Sensor
-   30 Sekunden `on`, Anwesenheit zuhause/abwesend/unknown, erneutes
-   Ereignis vor/nach 300 Sekunden, Fehler des Helfers, Neustart,
-   gleichzeitige Ereignisse, Warteschlangen-Überlauf und realen
-   Motorlauf kontrolliert prüfen. Keine künstlichen Schlossbefehle ohne
-   Freigabe.
-5. Bei Fehler: neue Automation deaktivieren, gesicherte alte
-   Konfigurationen und Aktivierungszustände wiederherstellen und
-   erst nach Prüfung reaktivieren. Helfer zunächst erhalten.
-   HA-Reload, Neustart und Löschung benötigen eigene Freigabe.
+### Voraussetzungen für eine später gesondert freizugebende HA-Migration
 
-**Prüfgrenzen:** GitHub-Diff und YAML-Struktur können lesend geprüft
-werden. Eine reale HA-Konfigurationsprüfung mit der neuen Automation
-und Motor-/Parallelitäts-/Neustarttests sind noch **nicht durchgeführt**.
-Vor einem Merge sind diese Restrisiken zu bewerten; GitHub-Merge
-installiert die Automation nicht in HA.
+1. Beide alten Automationen und Aktivierungszustände sichern und
+   Sicherungen prüfen; Referenzen auf
+   `automation.tur_ruckkehrmodus_beim_verlassen` in HA,
+   Node-RED, HomeKit und externen Verbrauchern klären.
+2. Den persistenten Datum-und-Uhrzeit-Helfer
+   `input_datetime.tur_schloss_letzte_korrektur` anlegen und auf einen
+   gültigen Zeitpunkt mindestens 300 Sekunden in der Vergangenheit
+   initialisieren; Zeitquelle/Neustartverhalten prüfen.
+3. Das neue **Skript** separat in HA anlegen und die tatsächliche
+   Entity-ID `script.tur_schloss_korrektur` bestätigen; kein ungeprüftes
+   `!include_dir_list`-Schema für Skripte verwenden.
+4. Neue Automation auf Syntax, Referenzen, Trigger-IDs, UI-Verwaltung
+   und ID-Kollisionen prüfen; die alte Schloss-ID beibehalten.
+   Erst kontrolliert alte Automationen deaktivieren und neue aktivieren.
+5. Nur mit separater HA-Testfreigabe: Rückkehrmodus bei hängendem
+   (simuliertem) Skript, wiederholte Sensorereignisse, 299/300/301
+   Sekunden, Helferfehler, Motorfehler, unbekannte Anwesenheit,
+   Neustart, Uhrzeitsprung und Queue-/Parallel-Überlast prüfen.
+   Reale Motorbefehle nur nach ausdrücklicher Freigabe.
+6. Rollback: neue Automation und neues Skript deaktivieren;
+   gesicherte Alt-Automationen und Zustände wiederherstellen;
+   Helfer nicht ungeprüft löschen. HA-Import, Aktivierung,
+   Deaktivierung, Reload und Neustart jeweils separat freigeben.
+
+### Prüfstand
+
+Die **Aufruf-Semantik** ist in der offiziellen HA-Dokumentation bestätigt:
+`script.turn_on` startet im Hintergrund, ein direkter `script.NAME`-
+Aufruf wartet. `mode: single` verwirft parallele Starts.
+Dies ist ein GitHub-Entwurf, **kein** tatsächlicher HA-Laufzeit-,
+Konfigurations- oder Motor-Test. Vor Merge und vor HA-Aktivierung
+verbleiben die oben genannten Risiken und Prüfungen.
 
 Einmaliger, lesender Export der **26 Home-Assistant-Automatisierungen** vom **26.10.2026** in GitHub (21 aktiv, 5 deaktiviert). Jede Automation liegt als eigenes YAML-Mapping in `automations/`.
 
