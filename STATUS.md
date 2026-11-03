@@ -1,45 +1,33 @@
 # STATUS – Home Assistant Automatisierungen
 
-## Tür_Schloss - Steuerung - v2.0: GitHub-Entwurf (03.11.2026)
+## Tür_Schloss - Steuerung - v2.0: PR #9, entkoppelte Architektur (03.11.2026)
 
-- **Status:** ausschließlich GitHub-Arbeitsbranch/PR, kein Merge und
-  **keine** Änderung in Home Assistant. Die zwei bisherigen Tür-Automationen
-  sind dort weiterhin aktiv.
-- **Ziel:** eine Automation `Tür_Schloss - Steuerung - v2.0`, ID
-  `tur_halb_verschlossen_bereinigen`, mit zwei Trigger-IDs.
-- **GitHub-Dateien im PR:** neue `automations/Tür_Schloss - Steuerung - v2.0.yaml`;
-  alte `automations/Tür_Schloss - Korrektur - v1.0.yaml` und
-  `automations/Tür_Rückkehrmodus - Steuerung - v1.0.yaml` entfernt.
-- **Sperrlogik:** `mode: queued`, 300 Sekunden Zeitstempelprüfung,
-  persistenter HA-Helfer `input_datetime.tur_schloss_letzte_korrektur`,
-  keine blockierende Warteaktion. Bei fehlendem Helferwert keine Schlossaktion.
-  Zeitstempel vor dem Schlossbefehl, daher Sperre auch nach Motorfehler.
-- **Offen vor HA-Live-Freigabe:** Helfer anlegen und initialisieren;
-  HA-Konfigurationsprüfung und reale Funktionstests; unabhängige Verbraucher
-  der alten Rückkehrmodus-Entity-ID prüfen; Sicherung und Rollback.
-- **Freigabegrenzen:** Kein GitHub-Merge, keine HA-Konfiguration, kein
-  Anlegen von Helfern, keine HA-Aktivierung/Deaktivierung, kein Reload.
-  Alle diese Schritte benötigen ihre jeweils gesonderte ausdrückliche Freigabe.
-
-
-### Sicherheitsnachbesserung zu PR #9 (03.11.2026)
-
-- Sensor muss zum Ausführungszeitpunkt weiterhin `on` sein;
-  `person.fabian_herz` darf nicht `unknown`/`unavailable` sein.
-  Auch vor dem eigentlichen Motorbefehl wird die Anwesenheit erneut
-  geprüft; bei unklarem Zustand erfolgt kein Schlossbefehl.
-- Der 300-Sekunden-Zeitstempel wird vor dem Motorbefehl gesetzt.
-  Die Sperre ist nicht exakt identisch zum bisherigen fünfminütigen
-  Delay nach dem Serviceaufruf. Langer/hängender Serviceaufruf kann
-  `mode: queued` und damit den Rückkehrmodus verzögern.
-- Ohne gültigen Datum-und-Uhrzeit-Helfer ist der Schlosszweig
-  absichtlich inaktiv; `input_datetime.tur_schloss_letzte_korrektur`
-  existiert in HA derzeit nicht.
-- Offen: HA-Konfigurationsvalidierung des neuen YAML, kontrollierte
-  Motor-/Neustart-/Fehler-/Parallelitätstests und externe
-  Entity-ID-Verbraucher. Keine CI- oder Live-Testfreigabe behaupten.
-- Kein Merge, keine HA-Live-Änderung. Siehe README für
-  Migrations- und Rollback-Checkliste.
+- **Stand:** ausschließlich GitHub-PR; kein Merge, keine HA-Änderungen.
+  Die beiden bisherigen Tür-Automationen sind in HA weiter aktiv.
+- **Hauptautomation:** `automations/Tür_Schloss - Steuerung - v2.0.yaml`,
+  ID `tur_halb_verschlossen_bereinigen`, `mode: parallel`.
+  Rückkehrmodus wird direkt gesetzt; Schlosszweig verwendet den
+  nach HA-Dokumentation nicht wartenden Aufruf `script.turn_on`.
+- **Exklusives neues Skript:** `scripts/Tür_Schloss - Korrektur - v2.0.yaml`,
+  erwartete Entity-ID `script.tur_schloss_korrektur`, `mode: single`.
+  Kein zweiter Skriptlauf während eines hängenden Schlossaufrufs.
+- **Sperre:** persistenter `input_datetime.tur_schloss_letzte_korrektur`
+  mindestens 300 Sekunden ab Versuchsbeginn; nach erfolgreichem
+  Motor-Serviceaufruf zusätzliche fünfminütige Exklusivität. Kein
+  Motorbefehl bei fehlendem/ungültigem Helfer, unklarem Anwesenheits-
+  oder nicht mehr zutreffendem Sensorzustand.
+- **Nicht garantiert:** geräteweite Sperre gegenüber anderen Aufrufern;
+  exakte physische Motorfertigstellung, HA-Neustart während laufendem
+  Motorbefehl, Uhrzeitsprünge und Triggerzustellung bei Überlast.
+- **HA-Voraussetzungen:** Skript und Datum-Uhrzeit-Helfer existieren
+  noch nicht in HA. Externe Verbraucher der alten Rückkehrmodus-ID
+  prüfen; Backups, kontrollierte Migration und Rollback erforderlich.
+- **Prüfstatus:** HA-Skriptaufruf-Semantik anhand offizieller Dokumentation
+  geprüft; statische YAML-/Diff-Prüfung im GitHub-Branch. Keine reale
+  HA-Konfigurationsvalidierung oder Motor-/Fehlertests.
+- **Freigabegrenzen:** Kein Merge, keine HA-Live-Änderung, kein
+  Reload/Neustart und keine Änderungen anderer Repositories.
+  Siehe README für die ausführliche Fehler- und Migrationsmatrix.
 
 ## Namensmigration – fünf historische Alias-Ausnahmen (GitHub und HA-Live abgeschlossen, 02.11.2026)
 
