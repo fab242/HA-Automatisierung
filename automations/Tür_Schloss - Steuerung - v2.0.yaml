@@ -1,13 +1,11 @@
-# Geplante Zusammenlegung; NICHT direkt in HA aktivieren.
-# Voraussetzung: input_datetime.tur_schloss_letzte_korrektur (Datum + Uhrzeit)
-# mit initialem Zeitpunkt mindestens 5 Minuten in der Vergangenheit.
+# Geplanter GitHub-Entwurf; nicht ohne separate HA-Freigabe aktivieren.
+# Abhängigkeiten: script.tur_schloss_korrektur und
+# input_datetime.tur_schloss_letzte_korrektur (Datum und Uhrzeit).
 id: tur_halb_verschlossen_bereinigen
 alias: Tür_Schloss - Steuerung - v2.0
 description: >-
-  Vereint die Korrektur des halb verschlossenen Tedee-Schlosses und den
-  Rückkehrmodus. Schlosskorrekturen sind über einen persistenten Zeitstempel
-  für 5 Minuten gesperrt; der Rückkehrmodus wird dadurch nicht blockiert.
-  Benötigt input_datetime.tur_schloss_letzte_korrektur.
+  Führt den Rückkehrmodus direkt aus. Die Schlosskorrektur wird über
+  script.turn_on unabhängig gestartet und im exklusiven Skript abgesichert.
 triggers:
   - trigger: state
     id: schloss_halb_verschlossen
@@ -34,47 +32,13 @@ actions:
       - conditions:
           - condition: trigger
             id: schloss_halb_verschlossen
-          # Vor dem Motorbefehl den aktuellen Sensorzustand erneut prüfen:
-          # ein zwischenzeitlich behobener Zustand darf keinen Befehl auslösen.
-          - condition: state
-            entity_id: binary_sensor.wohnungstur_halb_verschlossen
-            state: "on"
-          # Bei unbekannter Anwesenheit keinen riskanten Schlossbefehl auslösen.
-          - condition: template
-            value_template: >-
-              {{ states('person.fabian_herz') not in ['unknown', 'unavailable'] }}
-          - condition: template
-            value_template: >-
-              {% set last = states('input_datetime.tur_schloss_letzte_korrektur') %}
-              {{ has_value('input_datetime.tur_schloss_letzte_korrektur')
-                 and (as_timestamp(now()) - as_timestamp(last, 0)) >= 300 }}
         sequence:
-          # Sperre vor dem Motorbefehl setzen: verhindert auch bei einem
-          # fehlschlagenden Schlossbefehl sofortige Wiederholungen.
-          - action: input_datetime.set_datetime
+          # Fire-and-forget: ein hängender Motor-Service blockiert diesen
+          # Automationslauf nicht. Nicht durch script.tur_schloss_korrektur
+          # (synchroner Skriptaufruf) ersetzen.
+          - action: script.turn_on
             target:
-              entity_id: input_datetime.tur_schloss_letzte_korrektur
-            data:
-              timestamp: "{{ now().timestamp() | int }}"
-          - choose:
-              - conditions:
-                  - condition: state
-                    entity_id: person.fabian_herz
-                    state: home
-                sequence:
-                  - action: lock.unlock
-                    target:
-                      entity_id: lock.wohnungstur
-              - conditions:
-                  # Anwesenheit kann während des Zeitstempel-Schreibens wechseln.
-                  # Unbekannt/unavailable darf niemals als 'abwesend' gelten.
-                  - condition: template
-                    value_template: >-
-                      {{ states('person.fabian_herz') not in ['home', 'unknown', 'unavailable'] }}
-                sequence:
-                  - action: lock.lock
-                    target:
-                      entity_id: lock.wohnungstur
-mode: queued
+              entity_id: script.tur_schloss_korrektur
+mode: parallel
 max: 25
 max_exceeded: warning
