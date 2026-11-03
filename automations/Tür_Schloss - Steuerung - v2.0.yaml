@@ -34,6 +34,15 @@ actions:
       - conditions:
           - condition: trigger
             id: schloss_halb_verschlossen
+          # Vor dem Motorbefehl den aktuellen Sensorzustand erneut prüfen:
+          # ein zwischenzeitlich behobener Zustand darf keinen Befehl auslösen.
+          - condition: state
+            entity_id: binary_sensor.wohnungstur_halb_verschlossen
+            state: "on"
+          # Bei unbekannter Anwesenheit keinen riskanten Schlossbefehl auslösen.
+          - condition: template
+            value_template: >-
+              {{ states('person.fabian_herz') not in ['unknown', 'unavailable'] }}
           - condition: template
             value_template: >-
               {% set last = states('input_datetime.tur_schloss_letzte_korrektur') %}
@@ -47,18 +56,25 @@ actions:
               entity_id: input_datetime.tur_schloss_letzte_korrektur
             data:
               timestamp: "{{ now().timestamp() | int }}"
-          - if:
-              - condition: state
-                entity_id: person.fabian_herz
-                state: home
-            then:
-              - action: lock.unlock
-                target:
-                  entity_id: lock.wohnungstur
-            else:
-              - action: lock.lock
-                target:
-                  entity_id: lock.wohnungstur
+          - choose:
+              - conditions:
+                  - condition: state
+                    entity_id: person.fabian_herz
+                    state: home
+                sequence:
+                  - action: lock.unlock
+                    target:
+                      entity_id: lock.wohnungstur
+              - conditions:
+                  # Anwesenheit kann während des Zeitstempel-Schreibens wechseln.
+                  # Unbekannt/unavailable darf niemals als 'abwesend' gelten.
+                  - condition: template
+                    value_template: >-
+                      {{ states('person.fabian_herz') not in ['home', 'unknown', 'unavailable'] }}
+                sequence:
+                  - action: lock.lock
+                    target:
+                      entity_id: lock.wohnungstur
 mode: queued
 max: 25
 max_exceeded: warning
