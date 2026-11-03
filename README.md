@@ -27,11 +27,11 @@ unverändert aktiv. Kein Merge und kein HA-Deployment erfolgt durch diesen PR.
 - Persistente 300-Sekunden-Sperre durch
   `input_datetime.tur_schloss_letzte_korrektur` (Datum und Uhrzeit).
   Fehlender, ungültiger oder zukünftiger Wert verhindert den Motorbefehl.
-  Zeitstempel wird vor dem Motorversuch geschrieben. Nach erfolgreichem
+  Zeitstempel wird nur innerhalb eines ausgewählten Motorzweigs direkt\n  vor dem Motorversuch geschrieben. Ohne ausgewählten Motorzweig gibt es\n  weder Zeitstempel noch Delay. Nach erfolgreichem
   Serviceaufruf hält das Skript den exklusiven Lauf weitere fünf Minuten.
   Bei Motor-Servicefehler kann der Lauf vor dieser Wartezeit abbrechen;
   der Zeitstempel sperrt trotzdem 300 Sekunden ab Versuchsbeginn.
-- Der Sensor wird vor und nach dem Setzen des Zeitstempels geprüft;
+- Der Sensor wird vor dem Zeitstempel und innerhalb des gewählten\n  Motorzweigs geprüft;
   `unknown`/`unavailable` der Person verhindert jede Schlossaktion.
   Bei `home` wird entriegelt, bei anderem validen Zustand verriegelt.
 - `mode: parallel` der Hauptautomation hat `max: 25`. Bei mehr als
@@ -47,8 +47,8 @@ unverändert aktiv. Kein Merge und kein HA-Deployment erfolgt durch diesen PR.
 | Motor-Servicefehler | Skript kann abbrechen; Zeitstempel sperrt mindestens 300 Sekunden ab dem Versuchsbeginn |
 | Helfer fehlt, ist ungültig oder liegt in der Zukunft | Kein Schlossbefehl (fail closed) |
 | Zeitstempel-Schreibfehler | Standard-HA-Abbruch; kein Schlossbefehl, solange `continue_on_error` nicht aktiviert wird |
-| Sensor nicht mehr halb verschlossen | Kein Schlossbefehl |
-| Anwesenheit unbekannt/nicht verfügbar | Kein Schlossbefehl |
+| Sensor nicht mehr halb verschlossen | Kein Schlossbefehl, kein neuer Zeitstempel, kein Delay |
+| Anwesenheit unbekannt/nicht verfügbar | Kein Schlossbefehl, kein neuer Zeitstempel, kein Delay |
 | HA-Neustart während Skript oder Motorbefehl | Laufzeit-Exklusivität geht verloren; persistenter Zeitstempel bleibt, aber physischer Motorzustand muss vor Wiederanlauf verifiziert werden |
 | Uhrzeit springt vorwärts | Zeitbasierte Sperre kann verkürzt werden; Zeitquelle und Neustartverhalten prüfen |
 | Andere Skripte, HomeKit, Node-RED oder manuelle Bedienung | Nicht von dieser Skriptsperre erfasst; keine globale Motorsperre |
@@ -85,7 +85,7 @@ unbekanntem Motorergebnis implementieren.
    Helfer nicht ungeprüft löschen. HA-Import, Aktivierung,
    Deaktivierung, Reload und Neustart jeweils separat freigeben.
 
-### Prüfstand
+### Statische Regressionstests\n\n\`tests/test_tuer_schloss_v2.py\` prüft YAML-Struktur und\nSicherheitsinvarianten ohne HA-Zugriff (Python + PyYAML):\n\`python -m unittest discover -s tests -p 'test_tuer_schloss_v2.py'\`.\nPrüffälle: bestehende ID/Trigger, nicht blockierender Rückkehrmodus,\n\`mode: single\`, 300-Sekunden-Guard, beide Motorzweige mit\nZeitstempel vor Befehl und Delay danach, kein Default-Zweig,\nSensor-Recheck und unbekannte Anwesenheit.\nDiese Tests sind **statisch**: Sie simulieren weder Motorlauf noch\nHA-Fehler/Neustart oder die tatsächliche Laufzeitsemantik.\nBei Änderungen am YAML müssen die Tests erneut ausgeführt werden.\n\n### Prüfstand
 
 Die **Aufruf-Semantik** ist in der offiziellen HA-Dokumentation bestätigt:
 `script.turn_on` startet im Hintergrund, ein direkter `script.NAME`-
