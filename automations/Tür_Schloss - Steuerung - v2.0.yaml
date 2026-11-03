@@ -1,0 +1,64 @@
+# Geplante Zusammenlegung; NICHT direkt in HA aktivieren.
+# Voraussetzung: input_datetime.tur_schloss_letzte_korrektur (Datum + Uhrzeit)
+# mit initialem Zeitpunkt mindestens 5 Minuten in der Vergangenheit.
+id: tur_halb_verschlossen_bereinigen
+alias: Tür_Schloss - Steuerung - v2.0
+description: >-
+  Vereint die Korrektur des halb verschlossenen Tedee-Schlosses und den
+  Rückkehrmodus. Schlosskorrekturen sind über einen persistenten Zeitstempel
+  für 5 Minuten gesperrt; der Rückkehrmodus wird dadurch nicht blockiert.
+  Benötigt input_datetime.tur_schloss_letzte_korrektur.
+triggers:
+  - trigger: state
+    id: schloss_halb_verschlossen
+    entity_id: binary_sensor.wohnungstur_halb_verschlossen
+    from: "off"
+    to: "on"
+    for:
+      seconds: 30
+  - trigger: zone
+    id: zuhause_verlassen
+    entity_id: person.fabian_herz
+    zone: zone.home
+    event: leave
+conditions: []
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: zuhause_verlassen
+        sequence:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.tur_ruckkehrmodus
+      - conditions:
+          - condition: trigger
+            id: schloss_halb_verschlossen
+          - condition: template
+            value_template: >-
+              {% set last = states('input_datetime.tur_schloss_letzte_korrektur') %}
+              {{ has_value('input_datetime.tur_schloss_letzte_korrektur')
+                 and (as_timestamp(now()) - as_timestamp(last, 0)) >= 300 }}
+        sequence:
+          # Sperre vor dem Motorbefehl setzen: verhindert auch bei einem
+          # fehlschlagenden Schlossbefehl sofortige Wiederholungen.
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.tur_schloss_letzte_korrektur
+            data:
+              timestamp: "{{ now().timestamp() | int }}"
+          - if:
+              - condition: state
+                entity_id: person.fabian_herz
+                state: home
+            then:
+              - action: lock.unlock
+                target:
+                  entity_id: lock.wohnungstur
+            else:
+              - action: lock.lock
+                target:
+                  entity_id: lock.wohnungstur
+mode: queued
+max: 25
+max_exceeded: warning
