@@ -1,5 +1,27 @@
 # STATUS – Home Assistant Automatisierungen
 
+## Tür_Schloss - Steuerung - v2.0: GitHub-Entwurf (03.11.2026)
+
+- **Status:** ausschließlich GitHub-Arbeitsbranch/PR, kein Merge und
+  **keine** Änderung in Home Assistant. Die zwei bisherigen Tür-Automationen
+  sind dort weiterhin aktiv.
+- **Ziel:** eine Automation `Tür_Schloss - Steuerung - v2.0`, ID
+  `tur_halb_verschlossen_bereinigen`, mit zwei Trigger-IDs.
+- **GitHub-Dateien im PR:** neue `automations/Tür_Schloss - Steuerung - v2.0.yaml`;
+  alte `automations/Tür_Schloss - Korrektur - v1.0.yaml` und
+  `automations/Tür_Rückkehrmodus - Steuerung - v1.0.yaml` entfernt.
+- **Sperrlogik:** `mode: queued`, 300 Sekunden Zeitstempelprüfung,
+  persistenter HA-Helfer `input_datetime.tur_schloss_letzte_korrektur`,
+  keine blockierende Warteaktion. Bei fehlendem Helferwert keine Schlossaktion.
+  Zeitstempel vor dem Schlossbefehl, daher Sperre auch nach Motorfehler.
+- **Offen vor HA-Live-Freigabe:** Helfer anlegen und initialisieren;
+  HA-Konfigurationsprüfung und reale Funktionstests; unabhängige Verbraucher
+  der alten Rückkehrmodus-Entity-ID prüfen; Sicherung und Rollback.
+- **Freigabegrenzen:** Kein GitHub-Merge, keine HA-Konfiguration, kein
+  Anlegen von Helfern, keine HA-Aktivierung/Deaktivierung, kein Reload.
+  Alle diese Schritte benötigen ihre jeweils gesonderte ausdrückliche Freigabe.
+
+
 ## Namensmigration – fünf historische Alias-Ausnahmen (GitHub und HA-Live abgeschlossen, 02.11.2026)
 
 - **Abschluss:** Die fünf beim Export vom 26.10.2026 geschützten Alias-/Dateinamen-Ausnahmen wurden gemäß `Bereich_Objekt[_Variante] - Typ - v1.0` einmalig umbenannt. GitHub- und HA-Live-Umsetzung wurden **getrennt ausdrücklich freigegeben**. Keine funktionale Versionserhöhung; die historischen Ausgangsnamen bleiben im Exportinventar dieses Dokuments und in der README-Ausnahmentabelle erhalten.
